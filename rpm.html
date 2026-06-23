@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RPM System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ✅ FIXED LINKS -->
+https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css
+https://cdn.jsdelivr.net/npm/chart.js</script>
+
+<style>
+
+/* GLOBAL */
+body {
+  margin: 0;
+  font-family: Segoe UI;
+  font-size: 11px;
+  background: #e9eef3;
+}
+
+/* HEADER */
+header {
+  background: #1f6fb2;
+  color: white;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* LAYOUT */
+.dashboard {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+}
+
+/* SIDEBAR */
+.sidebar {
+  background: #1e2f45;
+  color: white;
+  padding: 15px;
+  height: 100vh;
+}
+
+.sidebar ul {
+  padding: 0;
+}
+
+.sidebar li {
+  list-style: none;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.sidebar li.active {
+  background: #1f6fb2;
+}
+
+/* MAIN */
+.main {
+  padding: 20px;
+}
+
+/* CARD */
+.card {
+  background: white;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+/* DEVICE */
+.device-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 20px;
+}
+
+.filters {
+  background: #edf1f5;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.device-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.device-tile {
+  background: #f5f5f5;
+  padding: 10px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.device-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.device-row {
+  background: #f5f5f5;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+/* TABS */
+.tabs span, .subtabs span {
+  padding: 5px;
+  margin-right: 5px;
+  cursor: pointer;
+}
+
+.tabs .active, .subtabs .active {
+  background: #1f6fb2;
+  color: white;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <div><i class="fa-solid fa-heart-pulse"></i> RPM System</div>
+  <div>Doctor Panel</div>
+</header>
+
+<div class="dashboard">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <ul>
+      <li class="active" onclick="loadPage('devices', this)">Devices</li>
+      <li onclick="loadPage('engagement', this)">Engagement</li>
+      <li onclick="loadPage('onboarding', this)">Onboarding</li>
+      <li onclick="loadPage('vitals', this)">Vitals</li>
+      <li onclick="loadPage('billing', this)">Billing</li>
+    </ul>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="content"></div>
+
+</div>
+
+<script>
+
+/* LOAD DEFAULT PAGE */
+window.onload = function() {
+  loadPage('devices', document.querySelector('.sidebar li.active'));
+};
+
+/* NAVIGATION */
+function loadPage(page, el) {
+
+  document.querySelectorAll('.sidebar li').forEach(li => li.classList.remove('active'));
+  el.classList.add('active');
+
+  const content = document.getElementById("content");
+
+  /* ✅ DEVICE PAGE */
+  if (page === "devices") {
+    content.innerHTML = `
+      <h3>Device Library</h3>
+
+      <div class="device-layout">
+
+        <div class="filters">
+          <b>Devices</b><br>
+          <input type="checkbox"> BP Monitor<br>
+          <input type="checkbox"> Glucometer<br>
+          <input type="checkbox"> Pulse Oximeter<br><br>
+
+          <b>Connectivity</b><br>
+          <input type="checkbox"> Bluetooth<br>
+          <input type="checkbox"> Cellular
+        </div>
+
+        <div>
+          <div class="device-grid">
+            ${tile()} ${tile()} ${tile()} ${tile()}
+          </div>
+
+          <div class="device-list">
+            ${row()} ${row()} ${row()} ${row()}
+          </div>
+        </div>
+
+      </div>
+    `;
+  }
+
+  /* ✅ ENGAGEMENT PAGE */
+  if (page === "engagement") {
+    content.innerHTML = `
+      <h3>Patient Engagement</h3>
+
+      <div class="card">
+        <b>Marvin McKinney</b><br>
+        Total Readings: 48 | Adherence: 95%
+      </div>
+
+      <div class="tabs">
+        <span class="active">Vitals</span>
+        <span>Care</span>
+        <span>Records</span>
+      </div>
+
+      <div class="subtabs">
+        <span class="active">BP</span>
+        <span>Glucose</span>
+      </div>
+
+      <div class="card">
+        <canvas id="chart"></canvas>
+      </div>
+    `;
+
+    setTimeout(drawChart, 100);
+  }
+
+  if (page === "onboarding") {
+    content.innerHTML = `<div class="card">Onboarding Page</div>`;
+  }
+
+  if (page === "vitals") {
+    content.innerHTML = `<div class="card">Vitals Page</div>`;
+  }
+
+  if (page === "billing") {
+    content.innerHTML = `<div class="card">Billing Page</div>`;
+  }
+}
+
+/* DEVICE ELEMENTS */
+function tile() {
+  return `<div class="device-tile">
+    https://via.placeholder.com/60<br>
+    Device
+  </div>`;
+}
+
+function row() {
+  return `<div class="device-row">Device Row</div>`;
+}
+
+/* ✅ CHART */
+function drawChart() {
+
+  new Chart(document.getElementById("chart"), {
+    type: 'line',
+    data: {
+      labels: ['1','5','10','15','20'],
+      datasets: [
+        { label:'Systolic', data:[140,150,135,145,138], borderColor:'blue' },
+        { label:'Diastolic', data:[90,95,88,92,89], borderColor:'orange' }
+      ]
+    }
+  });
+
+}
+
+</script>
+
+</body>
+</html>

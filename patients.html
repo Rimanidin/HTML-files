@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Patients</title>
+<style>
+body{margin:0;font-family:Segoe UI;font-size:12px;}
+header{background:#2f6fb2;color:white;padding:10px;}
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+th,td{
+  padding:10px;
+  border-bottom:1px solid #ccc;
+}
+tr:hover{background:#eef;cursor:pointer;}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="home.html" style="color:white;text-decoration:none;">← Home</a>
+</header>
+
+<h2 style="padding:10px;">Active Patients</h2>
+
+<table>
+<tr><th>Name</th><th>Age</th><th>Gender</th></tr>
+
+<tr onclick="openPatient(1)">
+  <td>Bessie Cooper</td><td>69</td><td>Female</td>
+</tr>
+
+<tr onclick="openPatient(2)">
+  <td>John Smith</td><td>57</td><td>Male</td>
+</tr>
+
+</table>
+
+<script>
+function openPatient(id){
+  window.location.href="patient.html?id="+id;
+}
+</script>
+
+</body>
+</html>

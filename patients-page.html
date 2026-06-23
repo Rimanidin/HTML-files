@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Patients – eCareMD Style</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+body{
+  margin:0;
+  font-family:"Segoe UI", Arial;
+  font-size:12px;
+  background:#f4f6f5;
+}
+
+/* ===== Layout ===== */
+.layout{display:flex;height:100vh;}
+
+/* ===== Sidebar ===== */
+.sidebar{
+  width:220px;
+  background:#0b6b4f;
+  color:#fff;
+}
+.sidebar h2{
+  padding:16px;
+  margin:0;
+  font-size:16px;
+}
+.sidebar a{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 16px;
+  color:#e9f5f1;
+  text-decoration:none;
+}
+.sidebar a.active,
+.sidebar a:hover{
+  background:#0e7c5c;
+}
+.badge{
+  background:#fff;
+  color:#0b6b4f;
+  font-size:10px;
+  padding:2px 6px;
+  border-radius:12px;
+  margin-left:auto;
+}
+
+/* ===== Main ===== */
+.main{
+  flex:1;
+  padding:16px;
+  overflow:auto;
+}
+
+/* ===== Page Header ===== */
+.page-title{
+  font-size:18px;
+  font-weight:600;
+}
+
+/* Pills */
+.pills{
+  display:flex;
+  gap:8px;
+  margin:8px 0 16px;
+}
+.pill{
+  padding:4px 10px;
+  border-radius:12px;
+  font-size:11px;
+}
+.green{background:#d5f0e7;color:#0b6b4f;}
+.orange{background:#ffe6c7;color:#a85a00;}
+.gray{background:#e3e6e8;color:#555;}
+
+/* ===== Patient Card ===== */
+.patient-card{
+  background:#fff;
+  border:1px solid #ddd;
+  border-radius:6px;
+  padding:16px;
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:16px;
+}
+
+/* Patient Info */
+.patient-info{
+  display:flex;
+  gap:12px;
+}
+.avatar{
+  width:64px;height:64px;
+  border-radius:50%;
+  background:#ccc;
+}
+.gender{
+  background:#e8f2ff;
+  color:#1c5fbf;
+  padding:2px 6px;
+  border-radius:10px;
+  font-size:10px;
+}
+
+/* ===== Tabs ===== */
+.tabs{
+  display:flex;
+  gap:16px;
+  margin-top:16px;
+  border-bottom:1px solid #ccc;
+}
+.tab{
+  padding:8px 4px;
+  cursor:pointer;
+}
+.tab.active{
+  color:#0b6b4f;
+  border-bottom:2px solid #0b6b4f;
+}
+
+/* ===== Sub Tabs ===== */
+.subtabs{
+  display:flex;
+  gap:16px;
+  margin:12px 0;
+}
+.subtab.active{
+  font-weight:600;
+  color:#0b6b4f;
+}
+
+/* ===== Care Plan ===== */
+.plan{
+  background:#fff;
+  border:1px solid #ddd;
+  border-radius:6px;
+  padding:16px;
+}
+.plan h3{margin-top:0;}
+.plan-grid{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:16px;
+}
+
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h2>eCareMD</h2>
+  <a href="#"><i class="fa fa-chart-line"></i> Dashboard</a>
+  <a class="active"><i class="fa fa-user"></i> Patients</a>
+  <a><i class="fa fa-list-check"></i> Tasks</a>
+  <a><i class="fa fa-file-invoice"></i> Billings & Claims</a>
+  <a><i class="fa fa-phone"></i> Call Scheduler</a>
+  <a><i class="fa fa-envelope"></i> Messages <span class="badge">18</span></a>
+  <a><i class="fa fa-bell"></i> Alerts <span class="badge">4</span></a>
+  <a><i class="fa fa-chart-pie"></i> Analytics</a>
+  <a><i class="fa fa-book"></i> Library</a>
+  <a><i class="fa fa-gear"></i> Settings</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <div class="page-title">Patients</div>
+
+  <div class="pills">
+    <div class="pill green">CCM Enrolled 148 days</div>
+    <div class="pill orange">PCM Paused</div>
+    <div class="pill gray">RPM Never Enrolled</div>
+  </div>
+
+  <!-- Patient Summary -->
+  <div class="patient-card">
+    <div class="patient-info">
+      <div class="avatar"></div>
+      <div>
+        <strong>Bessie Cooper</strong><br>
+        <span class="gender">FEMALE</span><br><br>
+        MRN: 44870<br>
+        Phone: +1 (405) 638‑3126<br>
+        Email: danielleward@sample.com
+      </div>
+    </div>
+
+    <div>
+      <strong>Conditions</strong>
+      <ol>
+        <li>Hypertension (HBP)</li>
+        <li>COPD</li>
+      </ol>
+    </div>
+
+    <div>
+      <strong>Care Team</strong>
+      <ol>
+        <li>Alex Martin (CM)</li>
+        <li>Josh Drost (SCM)</li>
+        <li>Max Dev (Physician)</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active">Care Management</div>
+    <div class="tab">Vitals</div>
+    <div class="tab">Clinical</div>
+    <div class="tab">Assessment</div>
+    <div class="tab">Alerts</div>
+    <div class="tab">Tasks</div>
+    <div class="tab">Documents</div>
+  </div>
+
+  <!-- Sub Tabs -->
+  <div class="subtabs">
+    <div class="subtab active">Care Plan Overview</div>
+    <div class="subtab">Care Plan Progress</div>
+    <div class="subtab">Provider Review</div>
+    <div class="subtab">Time Log</div>
+  </div>
+
+  <!-- Care Plan -->
+  <div class="plan">
+    <h3>Hypertension Care Plan</h3>
+    <div class="plan-grid">
+      <div>
+        <strong>Overall Goal</strong>
+        <p>Lower blood pressure over the next year and improve symptoms.</p>
+
+        <strong>Barriers</strong>
+        <ul>
+          <li>Sometimes forgets medication</li>
+          <li>Dietary challenges</li>
+        </ul>
+      </div>
+
+      <div>
+        <strong>Resources / Support</strong>
+        <ul>
+          <li>Family Support</li>
+          <li>John (Brother)</li>
+        </ul>
+
+        <strong>Medication</strong>
+        <p>Yes – occasional non‑adherence</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

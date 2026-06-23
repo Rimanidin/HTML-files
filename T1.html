@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Neurology Clinic Utility</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        margin: 20px;
+    }
+    h2 {
+        color: #2c3e50;
+    }
+    label {
+        font-weight: bold;
+        display: block;
+        margin-top: 15px;
+    }
+    select {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+    }
+    .container {
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 8px;
+        max-width: 700px;
+        margin: auto;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Neurology Clinic Selection Utility</h2>
+
+<!-- DIAGNOSES -->
+<label for="diagnosis">Diagnosis</label>
+<select id="diagnosis">
+    <option>-- Select Diagnosis --</option>
+    <option>Epilepsy</option>
+    <option>Stroke (Ischemic)</option>
+    <option>Stroke (Hemorrhagic)</option>
+    <option>Parkinson’s Disease</option>
+    <option>Alzheimer’s Disease</option>
+    <option>Multiple Sclerosis</option>
+    <option>Migraine</option>
+    <option>Tension Headache</option>
+    <option>Peripheral Neuropathy</option>
+    <option>Guillain‑Barré Syndrome</option>
+    <option>Myasthenia Gravis</option>
+    <option>Amyotrophic Lateral Sclerosis (ALS)</option>
+    <option>Brain Tumor</option>
+    <option>Spinal Cord Disorder</option>
+</select>
+
+<!-- INVESTIGATIONS -->
+<label for="investigations">Investigations</label>
+<select id="investigations">
+    <option>-- Select Investigation --</option>
+    <option>EEG</option>
+    <option>Video EEG Monitoring</option>
+    <option>EMG / Nerve Conduction Study</option>
+    <option>Evoked Potentials</option>
+    <option>Lumbar Puncture</option>
+    <option>Neuropsychological Testing</option>
+</select>
+
+<!-- IMAGING -->
+<label for="imaging">Imaging</label>
+<select id="imaging">
+    <option>-- Select Imaging --</option>
+    <option>MRI Brain</option>
+    <option>MRI Spine</option>
+    <option>CT Brain</option>
+    <option>MR Angiography</option>
+    <option>CT Angiography</option>
+    <option>Carotid Doppler</option>
+</select>
+
+<!-- LAB TESTS -->
+<label for="labtests">Laboratory Tests</label>
+<select id="labtests">
+    <option>-- Select Lab Test --</option>
+    <option>Complete Blood Count (CBC)</option>
+    <option>Electrolytes</option>
+    <option>Liver Function Test</option>
+    <option>Renal Function Test</option>
+    <option>CSF Analysis</option>
+    <option>Vitamin B12</option>
+    <option>Thyroid Function Test</option>
+    <option>Autoimmune Panel</option>
+</select>
+
+<!-- TREATMENTS -->
+<label for="treatments">Treatments / Procedures</label>
+<select id="treatments">
+    <option>-- Select Treatment --</option>
+    <option>Antiepileptic Therapy</option>
+    <option>Botulinum Toxin Injection</option>
+    <option>Thrombolysis</option>
+    <option>Antiplatelet Therapy</option>
+    <option>Physiotherapy</option>
+    <option>Plasmapheresis</option>
+    <option>IVIG Therapy</option>
+    <option>Nerve Block</option>
+</select>
+
+<!-- MEDICATIONS -->
+<label for="medications">Medications</label>
+<select id="medications">
+    <option>-- Select Medication --</option>
+    <option>Levetiracetam</option>
+    <option>Phenytoin</option>
+    <option>Valproate</option>
+    <option>Carbamazepine</option>
+    <option>Aspirin</option>
+    <option>Clopidogrel</option>
+    <option>Levodopa‑Carbidopa</option>
+    <option>Donepezil</option>
+    <option>Gabapentin</option>
+    <option>Pregabalin</option>
+    <option>Topiramate</option>
+</select>
+<!-- NEUROLOGY ASSESSMENTS & TEMPLATES -->
+<label for="assessment">Neurology Assessments & Clinical Templates</label>
+<select id="assessment" onchange="loadTemplate()">
+    <option value="">-- Select Assessment / Template --</option>
+
+    <option value="neuro_exam">Comprehensive Neurological Examination</option>
+    <option value="gcs">Glasgow Coma Scale (GCS)</option>
+    <option value="nihss">NIH Stroke Scale (NIHSS)</option>
+    <option value="mmse">Mini Mental State Examination (MMSE)</option>
+    <option value="moca">Montreal Cognitive Assessment (MoCA)</option>
+    <option value="updrs">UPDRS – Parkinson’s Disease</option>
+    <option value="eds">Epworth Sleepiness Scale</option>
+    <option value="migraine">Migraine Assessment Template</option>
+    <option value="epilepsy">Epilepsy Clinical Assessment</option>
+    <option value="neuropathy">Peripheral Neuropathy Evaluation</option>
+    <option value="myopathy">Neuromuscular / Myopathy Assessment</option>
+</select>
+
+<!-- NEUROLOGY NUTRITION & DIET MANAGEMENT -->
+<label for="nutrition">Nutrition & Diet Management (Neurology)</label>
+<select id="nutrition" onchange="loadNutritionTemplate()">
+    <option value="">-- Select Nutrition Plan / Counseling Template --</option>
+
+    <option value="general_neuro">General Neurology Diet Counseling</option>
+    <option value="epilepsy_keto">Epilepsy – Ketogenic / Modified Atkins Diet</option>
+    <option value="stroke">Stroke Prevention & Recovery Diet</option>
+    <option value="parkinson">Parkinson’s Disease Nutrition</option>
+    <option value="dementia">Dementia & Cognitive Decline Nutrition</option>
+    <option value="migraine">Migraine Diet Management</option>
+    <option value="neuropathy">Peripheral Neuropathy Nutrition</option>
+    <option value="myopathy">Neuromuscular / Myopathy Nutrition</option>
+    <option value="ms">Multiple Sclerosis Nutrition</option>
+    <option value="peg">Dysphagia / PEG Feeding Guidance</option>
+</select>
+<!-- NEUROLOGY CLINICAL CARE PATHWAYS -->
+<label for="carePathway">Neurology Clinical Care Pathways</label>
+<select id="carePathway" onchange="loadCarePathway()">
+    <option value="">-- Select Neurological Condition --</option>
+
+    <option value="stroke">Acute Ischemic Stroke</option>
+    <option value="ich">Intracerebral Hemorrhage</option>
+    <option value="epilepsy">Epilepsy</option>
+    <option value="parkinson">Parkinson’s Disease</option>
+    <option value="dementia">Dementia</option>
+    <option value="migraine">Migraine</option>
+    <option value="ms">Multiple Sclerosis</option>
+    <option value="neuropathy">Peripheral Neuropathy</option>
+    <option value="gbs">Guillain‑Barré Syndrome</option>
+    <option value="myasthenia">Myasthenia Gravis</option>
+    <option value="als">Motor Neuron Disease / ALS</option>
+    <option value="headache_redflags">Headache with Red Flags</option>
+</select>
+
+
+</div>
+
+</body>
+</html>

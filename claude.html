@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Claude — Overview (Flipbook)</title>
+
+  <style>
+    :root{
+      --bg1:#0f172a;           /* slate-900 */
+      --bg2:#1f2937;           /* gray-800 */
+      --paper:#ffffff;
+      --paper2:#fbfbfd;
+      --ink:#0b1220;
+      --muted:#4b5563;
+      --accent:#b22222;        /* deep red */
+      --accent2:#e74c3c;       /* bright red */
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+      --shadow2: 0 10px 25px rgba(0,0,0,.20);
+      --radius: 14px;
+      --w: 980px;
+      --h: 620px;
+      --pagePad: 28px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      --small: 13px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      font-size:var(--small);
+      color:#e5e7eb;
+      background: radial-gradient(1200px 600px at 20% 15%, #27324a 0%, transparent 60%),
+                  radial-gradient(900px 700px at 90% 60%, #3a1d1d 0%, transparent 55%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      gap:12px;
+    }
+
+    .topbar{
+      width:min(var(--w), 100%);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:10px 12px;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 12px;
+      background: rgba(255,255,255,.06);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow2);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 240px;
+    }
+
+    .brand b{font-size:14px}
+    .brand .pill{
+      font-size:11px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.20);
+      background: rgba(255,255,255,.08);
+      color:#f3f4f6;
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .btn{
+      appearance:none;
+      border:0;
+      cursor:pointer;
+      border-radius: 12px;
+      padding:10px 12px;
+      font-weight:700;
+      font-size:12px;
+      color:#fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 10px 25px rgba(178,34,34,.25);
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .btn.secondary{
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.18);
+      color:#fff;
+      box-shadow:none;
+    }
+    .btn:disabled{
+      opacity:.5;
+      cursor:not-allowed;
+    }
+
+    .counter{
+      font-size:12px;
+      color:#e5e7eb;
+      padding:8px 10px;
+      border-radius: 12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+    }
+
+    /* Book */
+    .stage{
+      width:min(var(--w), 100%);
+      height: min(var(--h), 72vh);
+      perspective: 2400px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+
+    .book{
+      width:100%;
+      height:100%;
+      position:relative;
+      transform-style: preserve-3d;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Spine shadow */
+    .spine{
+      position:absolute;
+      left:50%;
+      top:0;
+      transform: translateX(-50%);
+      width:10px;
+      height:100%;
+      background: linear-gradient(180deg, rgba(0,0,0,.2), rgba(0,0,0,.45), rgba(0,0,0,.2));
+      border-radius:999px;
+      opacity:.55;
+      z-index:999;
+      pointer-events:none;
+    }
+
+    /* Page */
+    .sheet{
+      position:absolute;
+      inset:0;
+      transform-style:preserve-3d;
+      transform-origin: left center;
+      transition: transform 900ms cubic-bezier(.2,.8,.2,1);
+      border-radius: var(--radius);
+      cursor:pointer;
+    }
+
+    /* left page background behind flipping stack */
+    .underlay{
+      position:absolute;
+      inset:0;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.12);
+      pointer-events:none;
+    }
+
+    .face{
+      position:absolute;
+      inset:0;
+      backface-visibility:hidden;
+      border-radius: var(--radius);
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 1fr;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid rgba(15, 23, 42, .14);
+    }
+
+    .front{ transform: rotateY(0deg); }
+    .back{ transform: rotateY(180deg); background: var(--paper2); }
+
+    .page{
+      padding: var(--pagePad);
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      height:100%;
+    }
+
+    .pageHeader{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+    }
+    .titleBlock h1, .titleBlock h2, .titleBlock h3{
+      margin:0;
+      line-height:1.15;
+    }
+    .titleBlock h1{font-size:26px}
+    .titleBlock h2{font-size:20px}
+    .titleBlock h3{font-size:16px; color: var(--muted); font-weight:600}
+
+    .badge{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      font-weight:800;
+      font-size:11px;
+      color:#7f1d1d;
+      background: rgba(178,34,34,.08);
+      border: 1px solid rgba(178,34,34,.22);
+      padding:6px 10px;
+      border-radius:999px;
+      white-space:nowrap;
+      height: fit-content;
+    }
+
+    .cols{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:16px;
+      flex: 1;
+      align-items:stretch;
+    }
+
+    .card{
+      background: #ffffff;
+      border:1px solid rgba(15,23,42,.10);
+      border-radius: 14px;
+      padding:14px;
+      box-shadow: 0 10px 20px rgba(2,6,23,.05);
+    }
+
+    .muted{color:var(--muted)}
+    .hr{
+      height:1px;
+      background: rgba(15,23,42,.12);
+      margin: 8px 0;
+    }
+
+    ul{margin:0; padding-left:18px}
+    li{margin:6px 0; line-height:1.4}
+
+    .footerLine{
+      margin-top:auto;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      font-size:11px;
+      color: var(--muted);
+      border-top:1px solid rgba(15,23,42,.10);
+      padding-top:10px;
+    }
+
+    /* Flip states */
+    .sheet.flipped{
+      transform: rotateY(-180deg);
+      cursor:default;
+    }
+
+    /* stacking order: each sheet has z-index set inline via JS at load */
+    .hint{
+      width:min(var(--w), 100%);
+      text-align:center;
+      font-size:12px;
+      color: rgba(255,255,255,.85);
+      opacity:.9;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px){
+      :root{ --pagePad: 18px; }
+      .titleBlock h1{font-size:22px}
+      .cols{ grid-template-columns: 1fr; }
+      .brand{min-width: unset;}
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="topbar">
+    <div class="brand" aria-label="Flipbook header">
+      <!-- small logo icon -->
+      <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" x2="1">
+            <stop offset="0" stop-color="#b22222"/>
+            <stop offset="1" stop-color="#e74c3c"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 18c0-5 4-9 9-9h21c5 0 10 2 14 6v34c-4-4-9-6-14-6H21c-5 0-9 4-9 9V18z" fill="url(#g)"/>
+        <path d="M12 18c0-5 4-9 9-9h21c5 0 10 2 14 6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/>
+        <circle cx="40" cy="31" r="8" fill="rgba(255,255,255,.25)"/>
+        <path d="M36 31h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M40 27v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+
+      <div>
+        <b>Claude — Overview Flipbook</b><br/>
+        <span class="pill">Click page • Use ← → • Print from browser</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn secondary" id="prevBtn" type="button" aria-label="Previous page">◀ Prev</button>
+      <button class="btn" id="nextBtn" type="button" aria-label="Next page">Next ▶</button>
+      <span class="counter" id="counter">Page 1 / 10</span>
+    </div>
+  </div>
+
+  <div class="stage" aria-label="Flipbook stage">
+    <div class="book" id="book" role="application" aria-label="Claude overview flipbook">
+      <div class="underlay"></div>
+      <div class="spine"></div>
+
+      <!-- SHEET 1 (Cover front / Cover back) -->
+      <div class="sheet" data-sheet="1">
+        <div class="face front">
+          <div class="page" style="background: linear-gradient(135deg, rgba(178,34,34,.12), rgba(2,6,23,.04)), #ffffff;">
+            <div class="pageHeader">
+              <div class="titleBlock">
+                <h1>CLAUDE</h1>
+                <h2 class="muted">An Overview for Builders & Teams</h2>
+                <h3>Prompting • Messages API • Safety • Production Workflows</h3>
+              </div>
+              <div class="badge">EDITION 2026 • DEMO</div>
+            </div>
+
+            <div class="cols">
+              <div class="card">
+                <b>What’s inside</b>
+                <div class="hr"></div>
+                <ul>
+                  <li>What Claude is and where it fits in real work</li>
+                  <li>Prompt patterns that improve reliability</li>
+                  <li>How to build apps with the Messages API</li>
+                  <li>Safety thinking: “helpful, honest, harmless” style outcomes</li>
+                </ul>
+                <div class="hr"></div>
+                <div class="muted">
+                  This flipbook is a visual sample. Replace text and images with your own content as needed.
+                </div>
+              </div>
+
+              <div class="card" style="display:flex;align-items:center;justify-content:center;min-height:240px;">
+                <!-- Picture: stylized AI shield -->
+                <svg viewBox="0 0 380 280" width="100%" height="100%" aria-label="AI shield illustration" role="img">
+                  <defs>
+                    <linearGradient id="shieldG" x1="0" x2="1">
+                      <stop offset="0" stop-color="#b22222"/>
+                      <stop offset="1" stop-color="#e74c3c"/>
+                    </linearGradient>
+                    <linearGradient id="panelG" x1="0" x2="1">
+                      <stop offset="0" stop-color="#0f172a"/>
+                      <stop offset="1" stop-color="#334155"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="10" y="10" width="360" height="260" rx="20" fill="rgba(2,6,23,.04)" stroke="rgba(2,6,23,.10)"/>
+                  <path d="M190 40c55 0 95 18 95 18v70c0 78-95 120-95 120s-95-42-95-120V58s40-18 95-18z" fill="url(#shieldG)" opacity=".95"/>
+                  <path d="M110 110h160" stroke="rgba(255,255,255,.70)" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M110 140h120" stroke="rgba(255,255,255,.70)" stroke-width="6" stroke-linecap="round"/>
+                  <circle cx="260" cy="140" r="8" fill="rgba(255,255,255,.70)"/>
+                  <rect x="75" y="180" width="230" height="56" rx="14" fill="url(#panelG)" opacity=".18"/>
+                  <path d="M150 205h80" stroke="rgba(255,255,255,.70)" stroke-width="8" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="footerLine">
+              <span>Author: Your Name</span>
+              <span>Flip to begin →</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="face back">
+          <div class="page">
+            <div class="pageHeader">
+              <div class="titleBlock">
+                <h2>How to use this book</h2>
+                <h3 class="muted">A fast path from “chat” to “production”</h3>
+              </div>
+              <div class="badge">READING GUIDE</div>
+            </div>
+
+            <div class="card">
+              <b>Recommended path</b>
+              <div class="hr"></div>
+              <ol style="margin:0;padding-left:18px">
+                <li>Start with the overview → understand what Claude can do well.</li>
+                <li>Learn prompting basics → clarity + structure.</li>
+                <li>Move to Messages API → build a real app.</li>
+                <li>Add evals → measure reliability (the “expert” move).</li>
+                <li>Apply safety thinking → reduce errors and risky outputs.</li>
+              </ol>
+              <div class="hr"></div>
+              <div class="muted">
+                Tip: Replace the illustrations with your own images (PNG/JPG/SVG) by swapping the SVG blocks.
+              </div>
+            </div>
+
+            <div class="footerLine">
+              <span>Flipbook demo • Offline images</span>
+              <span>Page 2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHEET 2 (Preface / Preface cont.) -->
+      <div class="sheet" data-sheet="2">
+        <div class="face front">
+          <div class="page">
+            <div class="pageHeader">
+              <div class="titleBlock">
+                <h2>Preface</h2>
+                <h3 class="muted">Why Claude matters in real work</h3>
+              </div>
+              <div class="badge">PART I</div>
+            </div>
+
+            <div class="cols">
+              <div class="card">
+                <b>From assistant to system component</b>
+                <div class="hr"></div>
+                <div class="muted">
+                  Claude is most valuable when you treat it like a component:
+                  define success criteria, build evaluations, and integrate it into workflows.
+                </div>
+                <div class="hr"></div>
+                <ul>
+                  <li><b>Prompting:</b> clear instructions + structured outputs</li>
+                  <li><b>API:</b> consistent request/response patterns</li>
+                  <li><b>Safety:</b> guardrails, disclaimers, escalation paths</li>
+                  <li><b>Evals:</b> measure improvements, reduce regressions</li>
+                </ul>
+              </div>
+
+              <div class="card" style="display:flex;align-items:center;justify-content:center;">
+                <!-- Picture: compass -->
+                <svg viewBox="0 0 360 260" width="100%" height="100%" role="img" aria-label="Compass illustration">
+                  <defs>
+                    <linearGradient id="cG" x1="0" x2="1">
+                      <stop offset="0" stop-color="#b22222"/>
+                      <stop offset="1" stop-color="#e74c3c"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="10" y="10" width="340" height="240" rx="20" fill="rgba(2,6,23,.04)" stroke="rgba(2,6,23,.10)"/>
+                  <circle cx="180" cy="130" r="86" fill="#fff" stroke="rgba(2,6,23,.18)" stroke-width="6"/>
+                  <circle cx="180" cy="130" r="10" fill="rgba(2,6,23,.18)"/>
+                  <path d="M180 50v20" stroke="rgba(2,6,23,.35)" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M180 190v20" stroke="rgba(2,6,23,.35)" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M100 130h20" stroke="rgba(2,6,23,.35)" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M240 130h20" stroke="rgba(2,6,23,.35)" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M180 130l55-25-25 55z" fill="url(#cG)" opacity=".95"/>
+                  <path d="M180 130l-55 25 25-55z" fill="rgba(2,6,23,.10)"/>
+                  <text x="176" y="40" font-size="20" font-weight="800" fill="rgba(2,6,23,.55)">N</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="footerLine"><span>Claude — Overview</span><span>Page 3</span></div>
+          </div>
+        </div>
+
+        <div class="face back">
+          <div class="page">
+            <div class="pageHeader">
+              <div class="titleBlock">
+                <h2>Preface (continued)</h2>
+                <h3 class="muted">What you’ll get from this book</h3>
+              </div>
+              <div class="badge">GOALS</div>
+            </div>
+
+            <div class="card">
+              <ul>
+                <li>Write prompts that are clear enough for reliable repetition.</li>
+                <li>Produce strict JSON outputs for downstream use.</li>
+                <li>Design a real app architecture with a backend.</li>
+                <li>Generate patient education / reports with safety language.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <b>Mini project idea:</b>
+              <div class="hr"></div>
+              Build a screening assistant that:
+              <ul>
+                <li>Accepts clinical parameters</li>
+                <li>Outputs clinician summary + patient leaflet</li>
+                <li>Logs outputs and runs eval tests</li>
+              </ul>
+            </div>
+
+            <div class="footerLine"><span>Flipbook demo</span><span>Page 4</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHEET 3 (TOC / TOC cont.) -->
+      <div class="sheet" data-sheet="3">
+        <div class="face front">
+          <div class="page">
+            <div class="pageHeader">
+              <div class="titleBlock">
+                <h2>Table of Contents</h2>
+                <h3 class="muted">A practical learning path</h3>
+              </div>
+              <div class="badge">TOC</div>
+            </div>
+
+            <div class="card">
+              <b>Part I — What Claude Is</b>
+              <ul>
+                <li>1. Claude in one chapter: capabilities & limits</li>
+                <li>2. Safety foundations: principles & constraints</li>
+              </ul>
+
+              <b>Part II — Prompting That Works</b>
+              <ul>
+                <li>3. Clarity, constraints, success criteria</li>
+                <li>4. Separate data from instructions + JSON outputs</li>
+                <li>5. Examples, roles, multi-step prompting</li>
+              </ul>
+
+              <b>Part III — Building Apps</b>
+              <ul>
+                <li>6. Messages API: request structure & patterns</li>
+                <li>7. Streaming, reliability, production hardening</li>
+                <li>8. Tools & agents: from answers to actions</li>
+              </ul>
+            </div>
+
+            <div class="footerLine"><span>Claude — Overview</span><span>Page 5</span></div>
+          </div>
+        </div>
+
+        <div class="face back">
+          <div class="page">
+            <div class="pageHeader">
+              <div class="titleBlock">
+                <h2>Table of Contents (continued)</h2>
+                <h3 class="muted">Quality and operations</h3>
+              </div>
+              <div class="badge">TOC</div>
+            </div>
+
+            <div class="card">
+              <b>Part IV — Grounding & Quality</b>
+              <ul>
+                <li>9. Retrieval (RAG): build with your documents</li>
+                <li>10. Evaluations: the “expert” skill</li>
+              </ul>
+
+              <b>Part V — Governance & Teams</b>
+              <ul>
+                <li>11. Deployment, auditability, change control</li>
+                <li>Appendix: Prompt templates & checklists</li>
+              </ul>
+            </div>
+
+            <div class="footerLine"><span>Flipbook demo</span><span>Page 6</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHEET 4 (Sample chapter page / Sample) -->
+      <div class="sheet" data-sheet="4">
+        <div class="face front">
+          <div class="page">
+            <div class="pageHeader">
+              <div class="titleBlock">
+                <h2>Chapter 3</h2>
+                <h3 class="muted">Prompting: Clarity & Constraints</h3>
+              </div>
+              <div class="badge">PROMPTING</div>
+            </div>
+
+            <div class="cols">
+              <div class="card">
+                <b>Prompt pattern: Clear task + format</b>
+                <div class="hr"></div>
+                <div class="muted">
+                  Tell the model: audience, structure, constraints, and required keys.
+                  This reduces ambiguity and improves repeatability.
+                </div>
+                <div class="hr"></div>
+                <b>Example snippet</b>
+                <div style="font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px; background:#0b1220; color:#e5e7eb; padding:10px; border-radius:12px; overflow:auto;">
+SYSTEM: Output ONLY JSON with keys: risk_level, score, advice[]<br/>
+USER: Using the inputs below, produce the JSON...<br/>
+INPUT: {"age":52,"tobacco":"yes","ulcer":"yes"}<br/>
+                </div>
+              </div>
+
+              <div class="card" style="display:flex;align-items:center;justify-content:center;">
+                <!-- Picture: circuit brain -->
+                <svg viewBox="0 0 360 260" width="100%" height="100%" role="img" aria-label="Circuit brain illustration">
+                  <defs>
+                    <linearGradient id="bG" x1="0" x2="1">
+                      <stop offset="0" stop-color="#b22222"/>
+                      <stop offset="1" stop-color="#e74c3c"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="10" y="10" width="340" height="240" rx="20" fill="rgba(2,6,23,.04)" stroke="rgba(2,6,23,.10)"/>
+                  <path d="M180 55c-50 0-90 40-90 90s40 80 90 80 90-30 90-80-40-90-90-90z" fill="rgba(2,6,23,.06)" stroke="rgba(2,6,23,.20)" stroke-width="6"/>
+                  <path d="M140 120h80" stroke="url(#bG)" stroke-width="8" stroke-linecap="round"/>
+                  <path d="M140 150h60" stroke="url(#bG)" stroke-width="8" stroke-linecap="round"/>
+                  <circle cx="230" cy="150" r="8" fill="#b22222"/>
+                  <circle cx="180" cy="120" r="8" fill="#e74c3c"/>
+                  <path d="M105 90h30" stroke="rgba(2,6,23,.30)" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M225 90h30" stroke="rgba(2,6,23,.30)" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M180 225v20" stroke="rgba(2,6,23,.30)" stroke-width="6" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="footerLine"><span>Sample chapter</span><span>Page 7</span></div>
+          </div>
+        </div>
+
+        <div class="face back">
+          <div class="page">
+            <div class="pageHeader">
+              <div class="titleBlock">
+                <h2>Chapter 10</h2>
+                <h3 class="muted">Evaluations: Become an AI Expert</h3>
+              </div>
+              <div class="badge">EVALS</div>
+            </div>
+
+            <div class="card">
+              <b>Why evals matter</b>
+              <div class="hr"></div>
+              <ul>
+                <li>They prove your prompt changes are improvements.</li>
+                <li>They prevent regressions when you update prompts or models.</li>
+                <li>They turn “prompting” into engineering.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <b>Simple evaluation checklist</b>
+              <div class="hr"></div>
+              <ul>
+                <li>Valid JSON rate</li>
+                <li>Required keys present</li>
+                <li>Safety disclaimer present</li>
+                <li>Hallucination checks (no invented citations)</li>
+              </ul>
+            </div>
+
+            <div class="footerLine"><span>Sample chapter</span><span>Page 8</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHEET 5 (Back cover / blank end) -->
+      <div class="sheet" data-sheet="5">
+        <div class="face front">
+          <div class="page" style="background: linear-gradient(135deg, rgba(2,6,23,.06), rgba(178,34,34,.10)), #ffffff;">
+            <div class="pageHeader">
+              <div class="titleBlock">
+                <h2>Back Cover</h2>
+                <h3 class="muted">Claude — An Overview for Builders & Teams</h3>
+              </div>
+              <div class="badge">BACK</div>
+            </div>
+
+            <div class="cols">
+              <div class="card">
+                <b>What this book gives you</b>
+                <div class="hr"></div>
+                <ul>
+                  <li>A clear mental model of Claude in real workflows</li>
+                  <li>Prompt patterns for consistent, structured outputs</li>
+                  <li>App-building approach: API, UI, and quality testing</li>
+                  <li>Safety thinking and escalation patterns</li>
+                </ul>
+                <div class="hr"></div>
+                <div class="muted">
+                  Ideal for developers, analysts, and project leaders moving from demos to production.
+                </div>
+              </div>
+
+              <div class="card" style="display:flex;align-items:center;justify-content:center;">
+                <!-- Picture: book stack -->
+                <svg viewBox="0 0 360 260" width="100%" height="100%" role="img" aria-label="Book stack illustration">
+                  <defs>
+                    <linearGradient id="sG" x1="0" x2="1">
+                      <stop offset="0" stop-color="#b22222"/>
+                      <stop offset="1" stop-color="#e74c3c"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="10" y="10" width="340" height="240" rx="20" fill="rgba(2,6,23,.04)" stroke="rgba(2,6,23,.10)"/>
+                  <rect x="80" y="70" width="200" height="34" rx="10" fill="url(#sG)" opacity=".95"/>
+                  <rect x="70" y="112" width="220" height="36" rx="10" fill="rgba(2,6,23,.10)"/>
+                  <rect x="85" y="156" width="190" height="34" rx="10" fill="rgba(178,34,34,.14)"/>
+                  <path d="M95 87h70" stroke="rgba(255,255,255,.70)" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M90 131h90" stroke="rgba(2,6,23,.35)" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M100 173h60" stroke="rgba(178,34,34,.80)" stroke-width="6" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="footerLine">
+              <span>About the author: (add your bio)</span>
+              <span>THE END</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="face back">
+          <div class="page">
+            <div class="pageHeader">
+              <div class="titleBlock">
+                <h2>End</h2>
+                <h3 class="muted">Thanks for reading</h3>
+              </div>
+              <div class="badge">DONE</div>
+            </div>
+
+            <div class="card">
+              <b>Customize this flipbook</b>
+              <div class="hr"></div>
+              <ul>
+                <li>Replace SVG blocks with your own images (PNG/JPG/SVG).</li>
+                <li>Add more sheets by duplicating the <code>.sheet</code> blocks.</li>
+                <li>Edit titles and content to match your final book.</li>
+              </ul>
+            </div>
+
+            <div class="footerLine"><span>Flipbook demo</span><span>Page 10</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="hint">
+    Tip: Click the right side to flip forward • Click left to flip back • Use ◀ ▶ keys
+  </div>
+
+<script>
+  const book = document.getElementById('book');
+  const sheets = Array.from(document.querySelectorAll('.sheet'));
+  const counter = document.getElementById('counter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  // total pages = sheets * 2 faces
+  const totalPages = sheets.length * 2;
+  // currentPage is 1-based for display
+  let currentPage = 1;
+
+  // set z-index for stacking (top sheet highest)
+  sheets.forEach((s, i) => {
+    s.style.zIndex = (sheets.length - i) * 10;
+  });
+
+  function updateUI(){
+    counter.textContent = `Page ${currentPage} / ${totalPages}`;
+    prevBtn.disabled = (currentPage === 1);
+    nextBtn.disabled = (currentPage === totalPages);
+  }
+
+  function sheetIndexForPage(page){
+    // pages 1-2 are sheet 1, 3-4 sheet 2, ...
+    return Math.ceil(page / 2) - 1;
+  }
+
+  function flipForward(){
+    if(currentPage >= totalPages) return;
+
+    // When moving forward:
+    // If currentPage is odd => we are on a sheet front, flipping it shows its back (same sheet).
+    // If currentPage is even => we are on a sheet back, flip next sheet to its back by flipping that sheet.
+    const idx = sheetIndexForPage(currentPage);
+    const onOdd = (currentPage % 2 === 1);
+
+    if(onOdd){
+      // show back: flip the sheet
+      sheets[idx].classList.add('flipped');
+    } else {
+      // move to next sheet front (already visible), just proceed
+    }
+
+    currentPage += 1;
+    updateUI();
+  }
+
+  function flipBackward(){
+    if(currentPage <= 1) return;
+
+    // When moving backward:
+    // If currentPage is even => currently on a sheet back, moving back shows the sheet front (unflip same sheet).
+    // If currentPage is odd => currently on a sheet front, moving back to previous sheet back (already flipped), no change.
+    const prevPage = currentPage - 1;
+    const idx = sheetIndexForPage(prevPage);
+    const prevIsOdd = (prevPage % 2 === 1);
+
+    // If we are returning to an odd page, we must ensure sheet is unflipped.
+    // Example: going from page 4 to 3 means show sheet2 front => unflip sheet2.
+    if(prevIsOdd){
+      sheets[idx].classList.remove('flipped');
+    }
+    currentPage -= 1;
+    updateUI();
+  }
+
+  // Click-to-flip behavior: click right half forward, left half backward
+  book.addEventListener('click', (e) => {
+    const rect = book.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    if(x > rect.width / 2) flipForward();
+    else flipBackward();
+  });
+
+  prevBtn.addEventListener('click', flipBackward);
+  nextBtn.addEventListener('click', flipForward);
+
+  window.addEventListener('keydown', (e) => {
+    if(e.key === 'ArrowRight') flipForward();
+    if(e.key === 'ArrowLeft') flipBackward();
+  });
+
+  updateUI();
+</script>
+
+</body>
+</html>
+``

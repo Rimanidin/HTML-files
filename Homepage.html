@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Wellness Neurology Clinic – EMR</title>
+
+<!-- ✅ Font Awesome Icon Library -->
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+
+<style>
+/* ================= THEME ================= */
+:root{
+  --primary:#2f6fb2;
+  --accent:#34b27b;
+  --blue:#1570c9;
+  --red:#d7263d;
+  --bg:#eef2f6;
+  --card:#ffffff;
+  --side:#f7f9fc;
+  --border:#dcdfe6;
+  --font:11px;
+}
+
+*{box-sizing:border-box;font-family:"Segoe UI",Arial;font-size:var(--font);}
+body{margin:0;background:var(--bg);}
+
+/* ================= HEADER ================= */
+header{
+  height:48px;
+  background:var(--primary);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 14px;
+}
+
+.header-icons span{
+  position:relative;
+  margin-left:14px;
+  cursor:pointer;
+}
+
+.badge{
+  position:absolute;
+  top:-4px;
+  right:-6px;
+  background:red;
+  color:white;
+  font-size:9px;
+  padding:1px 4px;
+  border-radius:8px;
+}
+
+/* ================= LAYOUT ================= */
+.layout{display:flex;height:calc(100vh - 78px);}
+
+/* ================= SIDEBAR ================= */
+.sidebar{
+  width:230px;
+  background:var(--side);
+  border-right:1px solid var(--border);
+}
+
+.sidebar .user{
+  padding:10px 12px;
+  font-weight:600;
+  border-bottom:1px solid var(--border);
+}
+
+.sidebar a{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  padding:8px 12px;
+  color:#333;
+  text-decoration:none;
+  cursor:pointer;
+}
+
+.sidebar a.active{
+  background:#e9f0ff;
+  border-left:3px solid var(--primary);
+}
+
+/* ================= CONTENT ================= */
+.content{flex:1;padding:12px;overflow:auto;}
+.hidden{display:none;}
+
+.card{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:10px;
+  margin-bottom:10px;
+}
+
+h3{margin:0 0 8px 0;font-size:12px;}
+
+/* ================= ACCORDION ================= */
+.accordion{border:1px solid var(--border);margin-bottom:8px;}
+.accordion-header{
+  background:#fafbfe;
+  padding:8px;
+  display:flex;
+  justify-content:space-between;
+  cursor:pointer;
+}
+.accordion-content{display:none;padding:10px;}
+.accordion.open .accordion-content{display:block;}
+
+/* ================= TABLE ================= */
+table{width:100%;border-collapse:collapse;}
+th,td{padding:8px;border-bottom:1px solid #e6e8ef;}
+tr:hover{background:#f5f7fb;cursor:pointer;}
+.actions i{margin-right:8px;color:#555;}
+
+/* ================= PATIENT PAGE ================= */
+.patient-header{
+  background:#eaf4ff;
+  border-radius:4px;
+  padding:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.status{
+  background:#00a651;
+  color:white;
+  font-size:10px;
+  padding:3px 8px;
+  border-radius:12px;
+  margin-left:6px;
+}
+
+/* ===== Patient Tabs ===== */
+.patient-tabs{
+  display:flex;
+  align-items:flex-end;
+  margin:10px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.patient-tab{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 12px;
+  background:#e0f1e9;
+  border:1px solid #cbe8db;
+  border-bottom:none;
+  border-radius:6px 6px 0 0;
+  margin-right:2px;
+  cursor:pointer;
+}
+
+.patient-tab.active{
+  background:white;
+  font-weight:600;
+}
+
+/* ===== Patient Grid ===== */
+.patient-grid{
+  display:grid;
+  grid-template-columns:190px 380px 1fr;
+  gap:10px;
+}
+
+/* Left Menu */
+.patient-left{
+  background:white;
+  border:1px solid var(--border);
+}
+.patient-left div{
+  padding:8px;
+  border-bottom:1px solid #eee;
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+/* Panels */
+.panel{border:1px solid var(--border);margin-bottom:10px;}
+.panel.blue .panel-header{background:var(--blue);}
+.panel.red .panel-header{background:var(--red);}
+.panel-header{
+  color:white;
+  padding:6px;
+  font-weight:600;
+}
+.panel-body{padding:8px;}
+
+/* Timeline */
+.timeline{
+  border-left:3px solid var(--blue);
+  padding-left:14px;
+}
+.timeline-item{
+  margin-bottom:14px;
+}
+.timeline-item i{
+  color:var(--blue);
+  margin-right:6px;
+}
+
+/* ================= FOOTER ================= */
+footer{
+  height:30px;
+  background:var(--primary);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <strong><i class="fa-solid fa-heart-pulse"></i> Wellness Neurology Clinic</strong>
+  <div class="header-icons">
+    <span><i class="fa-solid fa-bell"></i><span class="badge">2</span></span>
+    <span><i class="fa-solid fa-envelope"></i><span class="badge">1</span></span>
+    <span><i class="fa-solid fa-user-circle"></i></span>
+    <span><i class="fa-solid fa-right-from-bracket"></i></span>
+  </div>
+</header>
+
+<div class="layout">
+
+<nav class="sidebar">
+  <div class="user"><i class="fa-solid fa-user-doctor"></i> Dr. Dinesh</div>
+  <a class="active" onclick="showView('dashboard')"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+  <a onclick="showView('patients')"><i class="fa-solid fa-users"></i> Patients</a>
+  <a><i class="fa-solid fa-calendar"></i> Appointments</a>
+  <a><i class="fa-solid fa-chart-line"></i> Reports</a>
+  <a><i class="fa-solid fa-gear"></i> System Configurations</a>
+  <a><i class="fa-solid fa-database"></i> Data Management</a>
+  <a><i class="fa-solid fa-plug"></i> Device Integrations</a>
+  <a><i class="fa-solid fa-comments"></i> Communications</a>
+  <a><i class="fa-solid fa-credit-card"></i> Billing & Payments</a>
+</nav>
+
+<main class="content">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="card">Dashboard</div>
+
+<!-- PATIENTS -->
+<div id="patients" class="card hidden">
+  <h3>Patient Management</h3>
+
+  <div class="accordion open">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span><i class="fa-solid fa-user-check"></i> Active Patients (7)</span>
+      <i class="fa-solid fa-chevron-up"></i>
+    </div>
+    <div class="accordion-content">
+      <table>
+        <tr>
+          <th>Name</th><th>Age</th><th>Gender</th><th>Actions</th>
+        </tr>
+        <tr onclick="openPatient()">
+          <td style="color:var(--blue)">Shannon Pultro</td>
+          <td>56</td>
+          <td>Female</td>
+          <td class="actions">
+            <i class="fa-solid fa-pen"></i>
+            <i class="fa-solid fa-trash"></i>
+            <i class="fa-solid fa-folder-open"></i>
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PATIENT PAGE -->
+<div id="patientPage" class="hidden">
+
+  <div class="patient-header">
+    <div>
+      <strong>Person: Shannon Pultro</strong>
+      <span class="status">Active</span><br>
+      Born: 07/15/1969 | Gender: Female | ID: 2810315590
+    </div>
+    <div>
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <i class="fa-solid fa-lock"></i>
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="patient-tabs">
+    <div class="patient-tab active"><i class="fa-solid fa-bars"></i> Menu</div>
+    <div class="patient-tab"><i class="fa-solid fa-house"></i> Home</div>
+    <div class="patient-tab"><i class="fa-solid fa-timeline"></i> Timeline</div>
+    <div class="patient-tab"><i class="fa-solid fa-list"></i> Summary</div>
+    <div class="patient-tab"><i class="fa-solid fa-user"></i> About Me</div>
+    <div class="patient-tab"><i class="fa-solid fa-notes-medical"></i> Care Plans</div>
+    <div class="patient-tab"><i class="fa-solid fa-file-lines"></i> Document View</div>
+    <div class="patient-tab"><i class="fa-solid fa-globe"></i> All Activities</div>
+    <div class="patient-tab"><i class="fa-solid fa-route"></i> Pathways</div>
+    <div class="patient-tab"><i class="fa-solid fa-calendar-days"></i> Schedule</div>
+    <div class="patient-tab"><i class="fa-solid fa-book"></i> Diary</div>
+    <div class="patient-tab"><i class="fa-solid fa-location-dot"></i> Person Tracking</div>
+  </div>
+
+</div>
+
+</main>
+</div>
+
+<footer>© 2026 Wellness Neurology Clinic. All rights reserved.</footer>
+
+<script>
+function showView(id){
+  document.querySelectorAll('.content > div').forEach(d=>d.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+function toggleAccordion(h){h.parentElement.classList.toggle('open');}
+function openPatient(){showView('patientPage');}
+</script>
+
+</body>
+</html>
+``

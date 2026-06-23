@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SaathCare India — Addressing Ageing & Loneliness (Rural + Urban)</title>
+  <meta name="description" content="A practical, community + health + digital solution to reduce loneliness and improve wellbeing among older adults in rural and urban India." />
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --bg2:#0f172a;
+      --card:#0f1b33;
+      --card2:#101f3d;
+      --paper:#ffffff;
+      --ink:#0b1220;
+      --muted:#64748b;
+      --muted2:#94a3b8;
+      --line:rgba(255,255,255,.10);
+      --accent:#b22222;
+      --accent2:#e74c3c;
+      --good:#16a34a;
+      --warn:#f59e0b;
+      --risk:#ef4444;
+      --radius:16px;
+      --shadow:0 16px 50px rgba(0,0,0,.35);
+      --shadow2:0 10px 25px rgba(0,0,0,.22);
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      --fs:13px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      font-size:var(--fs);
+      color:#e5e7eb;
+      background:
+        radial-gradient(900px 500px at 15% 10%, rgba(231,76,60,.20), transparent 55%),
+        radial-gradient(900px 600px at 90% 60%, rgba(34,197,94,.12), transparent 60%),
+        linear-gradient(135deg, var(--bg), var(--bg2));
+      min-height:100vh;
+    }
+
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: blur(10px);
+      background: rgba(11,18,32,.68);
+      border-bottom:1px solid var(--line);
+    }
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:14px 16px;
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width:280px;
+    }
+    .brand h1{
+      margin:0; font-size:15px; letter-spacing:.2px;
+    }
+    .brand .tag{
+      color:var(--muted2);
+      font-size:12px;
+      margin-top:2px;
+    }
+    .pill{
+      font-size:11px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color:#f3f4f6;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      white-space:nowrap;
+    }
+    .ctaRow{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+
+    .btn{
+      appearance:none; border:0; cursor:pointer;
+      padding:10px 12px; border-radius:12px;
+      font-weight:800; font-size:12px;
+      color:#fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 10px 25px rgba(178,34,34,.22);
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn.secondary{
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow:none;
+      font-weight:700;
+    }
+    .btn.ghost{
+      background: transparent;
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow:none;
+      font-weight:700;
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn:disabled{opacity:.5; cursor:not-allowed}
+
+    main .wrap{padding:18px 16px 40px}
+    .hero{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+      align-items:stretch;
+      margin-top:14px;
+    }
+    .panel{
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow2);
+      padding:16px;
+    }
+    .panel h2{margin:0 0 6px; font-size:18px}
+    .panel p{margin:0; color:var(--muted2); line-height:1.5}
+    .heroCard{
+      background: linear-gradient(135deg, rgba(178,34,34,.16), rgba(255,255,255,.05));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow2);
+      padding:16px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap:14px;
+      margin-top:14px;
+    }
+
+    .card{
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow2);
+      padding:16px;
+    }
+    .card h3{margin:0 0 10px; font-size:14px}
+    .muted{color:var(--muted2)}
+    .tiny{font-size:11px; color:var(--muted2)}
+    .hr{height:1px; background: var(--line); margin:12px 0}
+
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+    }
+    .kpi .box{
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:14px;
+      padding:12px;
+      background: rgba(0,0,0,.10);
+    }
+    .kpi .n{font-size:18px; font-weight:900}
+    .kpi .l{font-size:11px; color:var(--muted2); margin-top:2px}
+
+    .tabs{
+      display:flex; gap:8px; flex-wrap:wrap;
+      padding:6px;
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:14px;
+      background: rgba(0,0,0,.10);
+    }
+    .tab{
+      border:0; cursor:pointer;
+      padding:10px 12px; border-radius:12px;
+      font-weight:800; font-size:12px;
+      color:#fff;
+      background: transparent;
+      border:1px solid transparent;
+    }
+    .tab.active{
+      background: rgba(255,255,255,.10);
+      border-color: rgba(255,255,255,.18);
+    }
+
+    ul{margin:0; padding-left:18px}
+    li{margin:6px 0; line-height:1.45}
+
+    .twoCol{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+
+    .badge{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.12);
+      font-size:11px; color:#f3f4f6;
+    }
+    .badge.good{border-color: rgba(22,163,74,.35); background: rgba(22,163,74,.12)}
+    .badge.warn{border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.12)}
+    .badge.risk{border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.12)}
+
+    label{display:block; font-size:12px; font-weight:700; margin:8px 0 6px}
+    input, select, textarea{
+      width:100%;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.12);
+      color:#fff;
+      outline:none;
+      font-size:13px;
+    }
+    textarea{min-height:84px; resize:vertical}
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(231,76,60,.65);
+      box-shadow: 0 0 0 3px rgba(231,76,60,.18);
+    }
+
+    .actions{
+      display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;
+    }
+
+    /* Modal */
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.60);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      z-index:99;
+    }
+    .modal{
+      width:min(980px, 100%);
+      background: #0b1220;
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modalHeader{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:12px 14px;
+      background: linear-gradient(135deg, rgba(178,34,34,.25), rgba(255,255,255,.06));
+      border-bottom:1px solid rgba(255,255,255,.14);
+    }
+    .modalHeader b{font-size:13px}
+    .modalBody{padding:14px}
+    .modalBody textarea{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.16);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:12px;
+      line-height:1.45;
+      min-height:320px;
+    }
+    .closeX{
+      border:1px solid rgba(255,255,255,.20);
+      background: rgba(0,0,0,.15);
+      color:#fff;
+      border-radius:12px;
+      padding:8px 10px;
+      cursor:pointer;
+      font-weight:800;
+    }
+
+    footer{
+      border-top:1px solid var(--line);
+      margin-top:20px;
+      padding:18px 0 26px;
+      color:var(--muted2);
+      font-size:11px;
+      line-height:1.45;
+    }
+    a{color:#ffd1d1; text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    @media (max-width: 980px){
+      .hero{grid-template-columns:1fr}
+      .kpi{grid-template-columns:1fr}
+      .twoCol{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <!-- Inline icon -->
+          <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="g" x1="0" x2="1">
+                <stop offset="0" stop-color="#b22222"/>
+                <stop offset="1" stop-color="#e74c3c"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 20c0-6 5-11 11-11h18c7 0 14 3 18 7v33c-4-4-11-7-18-7H23c-6 0-11 5-11 11V20z" fill="url(#g)"/>
+            <path d="M25 29h20" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M25 37h14" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <h1>SaathCare India</h1>
+            <div class="tag">A community + health + digital solution for ageing & loneliness (Rural + Urban)</div>
+          </div>
+        </div>
+
+        <div class="ctaRow">
+          <span class="pill">Works offline • Single page • Print-friendly</span>
+          <button class="btn secondary" id="printBtn" type="button">🖨️ Print</button>
+          <button class="btn" id="openEduBtn" type="button">📄 Generate Elder Education Material</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+
+      <!-- HERO -->
+      <section class="hero" aria-label="Overview">
+        <div class="panel">
+          <h2>Problem → Practical Solution</h2>
+          <p>
+            Loneliness among older adults is not just emotional—it affects health, safety, and dignity.
+            <b>SaathCare</b> is a scalable model combining <b>community circles</b>, <b>care navigation</b>,
+            <b>regular check-ins</b>, and <b>local partnerships</b>—customized for both <b>Rural</b> and <b>Urban</b> India.
+          </p>
+          <div class="hr"></div>
+
+          <div class="kpi">
+            <div class="box">
+              <div class="n">3-Layer Model</div>
+              <div class="l">Connect • Care • Protect</div>
+            </div>
+            <div class="box">
+              <div class="n">Low-Tech First</div>
+              <div class="l">Phone + community workers + local groups</div>
+            </div>
+            <div class="box">
+              <div class="n">Measurable</div>
+              <div class="l">Monthly check-ins + referral tracking</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="heroCard">
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;">
+            <div>
+              <div class="badge risk">🚨 Help Now</div>
+              <div style="margin-top:8px;font-weight:900;font-size:18px;">Elderline: 14567</div>
+              <div class="muted">National helpline for senior citizens (toll-free). Operates 8 AM–8 PM, all days. 【1-98387d】</div>
+            </div>
+            <div class="badge">🧭 “A better day, a call away” 【1-98387d】</div>
+          </div>
+          <div class="hr"></div>
+          <div class="muted">
+            Elderline provides information, guidance, emotional support (including “just a chat”), and field intervention services. 【1-98387d】
+          </div>
+          <div class="actions">
+            <button class="btn" type="button" onclick="alert('Call 14567 from your phone. (This is a demo page)')">📞 Call 14567 (Demo)</button>
+            <button class="btn ghost" type="button" onclick="scrollToId('resources')">📚 See Resources</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CORE SOLUTION -->
+      <section class="grid" aria-label="Core solution">
+        <div class="card" style="grid-column: span 7;">
+          <h3>1) CONNECT — Reduce loneliness through structured human contact</h3>
+          <div class="muted">
+            Build a “social infrastructure” that makes connection routine—not occasional.
+          </div>
+          <div class="hr"></div>
+          <div class="twoCol">
+            <div class="card" style="background:rgba(0,0,0,.10); border-color:rgba(255,255,255,.14);">
+              <b>Saath Circles (micro-groups)</b>
+              <ul>
+                <li>8–12 elders per circle, meet weekly (community hall/temple courtyard/park). </li>
+                <li>Rotating roles: “host”, “buddy”, “health buddy”, “festival buddy”.</li>
+                <li>Activities: storytelling, local music, yoga/walk club, skills sharing.</li>
+              </ul>
+            </div>
+            <div class="card" style="background:rgba(0,0,0,.10); border-color:rgba(255,255,255,.14);">
+              <b>Buddy Check-ins (low tech)</b>
+              <ul>
+                <li>2 calls per week OR 3 home visits per month for high-risk elders.</li>
+                <li>Missed check-in triggers escalation: neighbor → family → local volunteer.</li>
+                <li>Optional: SMS reminders for caregivers.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column: span 5;">
+          <h3>2) CARE — Link elders to existing health & welfare services</h3>
+          <div class="muted">
+            Navigation matters: many elders don’t know where to go or how to access support.
+          </div>
+          <div class="hr"></div>
+          <ul>
+            <li>Use public geriatric services under <b>NPHCE</b> (promotive, preventive, curative & rehabilitative services through government facilities). 【2-362706】【3-dfcab8】</li>
+            <li>Support follow-ups, physiotherapy referrals, and counseling as per local facility availability. 【3-dfcab8】</li>
+            <li>Maintain a “care calendar”: check-ups, medicines, eye/dental, mobility aids.</li>
+          </ul>
+          <div class="hr"></div>
+          <div class="badge good">✅ Use what exists + add navigation + follow-up</div>
+        </div>
+
+        <div class="card" style="grid-column: span 12;">
+          <h3>3) PROTECT — Safety, rights, and crisis response</h3>
+          <div class="muted">
+            Loneliness increases vulnerability to neglect, abuse, scams, and missed emergencies.
+          </div>
+          <div class="hr"></div>
+          <div class="twoCol">
+            <div>
+              <b>Protection bundle</b>
+              <ul>
+                <li>Emergency contact card (family, neighbor, ASHA/ANM, local helpline).</li>
+                <li>Basic fraud awareness: OTP scams, fake “bank calls”, doorstep fraud.</li>
+                <li>Home safety: fall prevention, lighting, rails, medication organization.</li>
+              </ul>
+            </div>
+            <div>
+              <b>Escalation pathways</b>
+              <ul>
+                <li>Emotional support / loneliness chat → local circle buddy or Elderline. 【1-98387d】</li>
+                <li>Abuse/neglect → request field intervention through Elderline where operational. 【1-98387d】</li>
+                <li>Health red flags → route to nearest public facility / geriatric clinic. 【3-dfcab8】</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RURAL / URBAN TABS -->
+      <section class="card" aria-label="Rural and Urban customization" style="margin-top:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h3 style="margin-bottom:6px;">Rural vs Urban: What changes?</h3>
+            <div class="muted">Same model, different execution details. Choose a context:</div>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Context tabs">
+            <button class="tab active" id="tabRural" type="button" role="tab" aria-selected="true" onclick="setContext('rural')">🌾 Rural India</button>
+            <button class="tab" id="tabUrban" type="button" role="tab" aria-selected="false" onclick="setContext('urban')">🏙️ Urban India</button>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div id="ruralBlock">
+          <div class="twoCol">
+            <div class="card" style="background:rgba(0,0,0,.10); border-color:rgba(255,255,255,.14);">
+              <b>Rural delivery anchors</b>
+              <ul>
+                <li>Work through local trusted points: panchayat, SHG networks, faith/community spaces.</li>
+                <li>“Phone-first” check-ins for dispersed households; monthly home visits for high-risk elders.</li>
+                <li>Transport pooling for clinic days; coordinate with PHC/CHC weekly clinics where available. 【3-dfcab8】</li>
+              </ul>
+            </div>
+            <div class="card" style="background:rgba(0,0,0,.10); border-color:rgba(255,255,255,.14);">
+              <b>Rural loneliness drivers (address with design)</b>
+              <ul>
+                <li>Out-migration of youth → strengthen neighbor buddy systems + intergenerational volunteering.</li>
+                <li>Low smartphone usage → IVR calls, WhatsApp only for caregivers, paper calendars.</li>
+                <li>Access barriers → “care navigation” + referral follow-up to public geriatric services. 【2-362706】【3-dfcab8】</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="urbanBlock" style="display:none;">
+          <div class="twoCol">
+            <div class="card" style="background:rgba(0,0,0,.10); border-color:rgba(255,255,255,.14);">
+              <b>Urban delivery anchors</b>
+              <ul>
+                <li>Resident welfare associations (RWAs), senior clubs, community centers, NGOs.</li>
+                <li>“Near-home” micro-groups: apartment block circles, park walk groups, library meetups.</li>
+                <li>Hybrid check-ins: calls + video + in-person meetups for those comfortable.</li>
+              </ul>
+            </div>
+            <div class="card" style="background:rgba(0,0,0,.10); border-color:rgba(255,255,255,.14);">
+              <b>Urban loneliness drivers (address with design)</b>
+              <ul>
+                <li>Living alone among crowds → scheduled community routines + “buddy on the same floor”.</li>
+                <li>Digital overload → simple one-tap calling and reminders, not complex apps.</li>
+                <li>Safety anxiety → door-step verification + emergency protocols + helpline access. 【1-98387d】</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUICK LONELINESS SELF-CHECK -->
+      <section class="grid" aria-label="Loneliness self-check">
+        <div class="card" style="grid-column: span 7;">
+          <h3>Quick Loneliness & Risk Self‑Check (3 questions)</h3>
+          <div class="muted">This is a simple screening—not a diagnosis. Use it to decide support intensity.</div>
+          <div class="hr"></div>
+
+          <label>1) How often do you feel left out?</label>
+          <select id="q1">
+            <option value="0">Rarely</option>
+            <option value="1">Sometimes</option>
+            <option value="2">Often</option>
+          </select>
+
+          <label>2) How often do you feel isolated from others?</label>
+          <select id="q2">
+            <option value="0">Rarely</option>
+            <option value="1">Sometimes</option>
+            <option value="2">Often</option>
+          </select>
+
+          <label>3) In the last 2 weeks, have you had poor sleep, low mood, or loss of interest?</label>
+          <select id="q3">
+            <option value="0">No</option>
+            <option value="1">A little</option>
+            <option value="2">Yes, significant</option>
+          </select>
+
+          <div class="actions">
+            <button class="btn" type="button" onclick="scoreLoneliness()">🧮 Get Support Plan</button>
+            <button class="btn ghost" type="button" onclick="resetCheck()">↩ Reset</button>
+          </div>
+
+          <div id="scoreBox" class="card" style="margin-top:12px; display:none; background:rgba(0,0,0,.10); border-color:rgba(255,255,255,.14);">
+            <div id="scoreBadge"></div>
+            <div class="hr"></div>
+            <div id="scoreAdvice" class="muted"></div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column: span 5;">
+          <h3>Implementation Blueprint (12 weeks)</h3>
+          <div class="hr"></div>
+          <ul>
+            <li><b>Weeks 1–2:</b> Map elders, recruit volunteers, partner with PHC/CHC and NGOs. 【3-dfcab8】</li>
+            <li><b>Weeks 3–6:</b> Start Saath Circles + buddy check-ins; train “navigation champions”.</li>
+            <li><b>Weeks 7–10:</b> Add care calendar + crisis protocols; link to Elderline for support. 【1-98387d】</li>
+            <li><b>Weeks 11–12:</b> Measure: missed check-ins, referrals completed, satisfaction, repeat attendance.</li>
+          </ul>
+          <div class="hr"></div>
+          <div class="badge warn">📌 Tip: Start small (1 ward / 2 villages) then scale</div>
+        </div>
+      </section>
+
+      <!-- COMMUNITY SIGN-UP (DEMO) -->
+      <section class="card" aria-label="Community sign-up" style="margin-top:14px;">
+        <h3>Get Started (Demo): Register an Elder / Volunteer / Caregiver</h3>
+        <div class="muted">This demo stores data in your browser only (localStorage). Replace with a real backend later.</div>
+        <div class="hr"></div>
+
+        <div class="twoCol">
+          <div>
+            <label>Role</label>
+            <select id="role">
+              <option value="elder">Elder (60+)</option>
+              <option value="caregiver">Caregiver / Family</option>
+              <option value="volunteer">Volunteer (youth/community)</option>
+            </select>
+
+            <label>Name</label>
+            <input id="name" placeholder="Full name" />
+
+            <label>Location type</label>
+            <select id="locType">
+              <option value="rural">Rural</option>
+              <option value="urban">Urban</option>
+            </select>
+
+            <label>District/City (optional)</label>
+            <input id="place" placeholder="e.g., Nashik / Patna / Bengaluru" />
+          </div>
+
+          <div>
+            <label>Needs / Interests</label>
+            <textarea id="notes" placeholder="e.g., wants weekly calls, needs clinic navigation, likes bhajans, walks, chess"></textarea>
+
+            <label>Preferred contact</label>
+            <select id="contact">
+              <option value="phone">Phone call</option>
+              <option value="visit">In-person visit</option>
+              <option value="whatsapp">WhatsApp (if available)</option>
+            </select>
+
+            <div class="actions">
+              <button class="btn" type="button" onclick="saveProfile()">✅ Save (Demo)</button>
+              <button class="btn secondary" type="button" onclick="viewProfiles()">👀 View Saved</button>
+              <button class="btn ghost" type="button" onclick="clearProfiles()">🗑 Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="profilesBox" class="card" style="margin-top:12px; display:none; background:rgba(0,0,0,.10); border-color:rgba(255,255,255,.14);">
+          <b>Saved Profiles (Demo)</b>
+          <div class="hr"></div>
+          <pre id="profilesPre" style="white-space:pre-wrap; margin:0; color:#e5e7eb;"></pre>
+        </div>
+      </section>
+
+      <!-- RESOURCES -->
+      <section id="resources" class="card" aria-label="Resources" style="margin-top:14px;">
+        <h3>India Resources (Helplines & Public Programs)</h3>
+        <div class="hr"></div>
+
+        <div class="twoCol">
+          <div class="card" style="background:rgba(0,0,0,.10); border-color:rgba(255,255,255,.14);">
+            <b>Elderline (National Helpline for Senior Citizens)</b>
+            <ul>
+              <li>Toll-free: <b>14567</b> 【1-98387d】</li>
+              <li>Operates <b>8 AM–8 PM</b>, all days 【1-98387d】</li>
+              <li>Supports: information, guidance, emotional support (including loneliness chat), field intervention 【1-98387d】</li>
+              <li>Official portal: <a href="https://scw.dosje.gov.in/elderline" target="_blank" rel="noopener">Senior Citizens Portal – Elderline</a> 【1-98387d】</li>
+            </ul>
+          </div>
+
+          <div class="card" style="background:rgba(0,0,0,.10); border-color:rgba(255,255,255,.14);">
+            <b>NPHCE (Geriatric Health Services)</b>
+            <ul>
+              <li>NPHCE aims to provide promotive, preventive, curative, and rehabilitative geriatric services through government health facilities. 【2-362706】【3-dfcab8】</li>
+              <li>Includes clinics and support across PHC/CHC/District/tertiary geriatric centers as per program design. 【3-dfcab8】【2-362706】</li>
+              <li>More info: <a href="https://dghs.mohfw.gov.in/national-programme-for-the-health-care-of-the-elderly.php" target="_blank" rel="noopener">MoHFW – NPHCE</a> 【2-362706】</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="tiny">
+          Note: This page proposes a solution model and is not medical advice. For emergencies, contact local emergency services in your area.
+        </div>
+      </section>
+
+      <footer>
+        <div class="wrap" style="padding:0 16px;">
+          <div><b>About SaathCare (concept)</b></div>
+          <div>
+            This is a prototype solution page meant for community programs, NGOs, clinics, RWAs, and local governments.
+            You can customize it to your district/city, translate into Hindi/regional languages, and connect it to a real database.
+          </div>
+          <div style="margin-top:10px;">
+            Sources used for helpline and public program references: Elderline official portal and MoHFW/NHM pages on NPHCE. 【1-98387d】【2-362706】【3-dfcab8】
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- Education Material Modal -->
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modalHeader">
+        <b>📄 Elder Education Material (Auto‑generated, editable)</b>
+        <button class="closeX" type="button" onclick="closeModal()">✕ Close</button>
+      </div>
+      <div class="modalBody">
+        <div class="muted" style="margin-bottom:10px;">
+          Use this as a printable leaflet for elders and caregivers. Includes habits, connection tips, safety, and where to seek help.
+        </div>
+        <textarea id="eduText"></textarea>
+
+        <div class="actions" style="margin-top:10px;">
+          <button class="btn secondary" type="button" onclick="copyEdu()">📋 Copy</button>
+          <button class="btn" type="button" onclick="downloadEdu()">⬇ Download .txt</button>
+          <button class="btn ghost" type="button" onclick="printEdu()">🖨 Print Leaflet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Print
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+    // Rural/Urban tabs
+    function setContext(ctx){
+      const rural = document.getElementById('ruralBlock');
+      const urban = document.getElementById('urbanBlock');
+      const tabR = document.getElementById('tabRural');
+      const tabU = document.getElementById('tabUrban');
+
+      if(ctx === 'rural'){
+        rural.style.display = 'block';
+        urban.style.display = 'none';
+        tabR.classList.add('active'); tabU.classList.remove('active');
+        tabR.setAttribute('aria-selected','true'); tabU.setAttribute('aria-selected','false');
+      }else{
+        rural.style.display = 'none';
+        urban.style.display = 'block';
+        tabU.classList.add('active'); tabR.classList.remove('active');
+        tabU.setAttribute('aria-selected','true'); tabR.setAttribute('aria-selected','false');
+      }
+    }
+
+    function scrollToId(id){
+      document.getElementById(id).scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    // Loneliness self-check scoring (simple 0-6)
+    function scoreLoneliness(){
+      const q1 = parseInt(document.getElementById('q1').value, 10);
+      const q2 = parseInt(document.getElementById('q2').value, 10);
+      const q3 = parseInt(document.getElementById('q3').value, 10);
+      const score = q1 + q2 + q3;
+
+      const box = document.getElementById('scoreBox');
+      const badge = document.getElementById('scoreBadge');
+      const advice = document.getElementById('scoreAdvice');
+
+      box.style.display = 'block';
+
+      let level = 'LOW';
+      let cls = 'good';
+      let plan = [
+        "Join a Saath Circle weekly.",
+        "Do at least 2 social interactions per week (call/visit).",
+        "Keep a simple routine: walk, sunlight, hydration, sleep schedule."
+      ];
+
+      if(score >= 3 && score <= 4){
+        level = 'MODERATE'; cls = 'warn';
+        plan = [
+          "Increase check-ins to 2 calls/week + 1 group meeting/week.",
+          "Assign a buddy from neighbor/volunteer network.",
+          "If sleep/mood issues persist 2+ weeks, consult a clinician."
+        ];
+      }
+      if(score >= 5){
+        level = 'HIGH'; cls = 'risk';
+        plan = [
+          "Arrange frequent check-ins (3 per week) + community visits.",
+          "Discuss with family/caregiver for daily contact plan.",
+          "If feeling unsafe/abused/neglected, contact Elderline 14567 (8 AM–8 PM).",
+          "Seek clinical evaluation for persistent low mood, appetite loss, or functional decline."
+        ];
+      }
+
+      badge.innerHTML = `<span class="badge ${cls}">Support Level: <b>${level}</b> • Score: ${score}/6</span>`;
+      advice.innerHTML = "<ul>" + plan.map(x => `<li>${x}</li>`).join("") + "</ul>";
+    }
+
+    function resetCheck(){
+      document.getElementById('q1').value = "0";
+      document.getElementById('q2').value = "0";
+      document.getElementById('q3').value = "0";
+      document.getElementById('scoreBox').style.display = 'none';
+    }
+
+    // Demo storage for profiles
+    const KEY = "saathcare_profiles_v1";
+    function saveProfile(){
+      const payload = {
+        role: document.getElementById('role').value,
+        name: document.getElementById('name').value.trim(),
+        locType: document.getElementById('locType').value,
+        place: document.getElementById('place').value.trim(),
+        notes: document.getElementById('notes').value.trim(),
+        contact: document.getElementById('contact').value,
+        ts: new Date().toISOString()
+      };
+      if(!payload.name){
+        alert("Please enter a name.");
+        return;
+      }
+      const arr = JSON.parse(localStorage.getItem(KEY) || "[]");
+      arr.push(payload);
+      localStorage.setItem(KEY, JSON.stringify(arr));
+      alert("Saved (demo).");
+    }
+
+    function viewProfiles(){
+      const arr = JSON.parse(localStorage.getItem(KEY) || "[]");
+      const box = document.getElementById('profilesBox');
+      const pre = document.getElementById('profilesPre');
+      box.style.display = 'block';
+      pre.textContent = arr.length ? JSON.stringify(arr, null, 2) : "No saved profiles yet.";
+    }
+
+    function clearProfiles(){
+      localStorage.removeItem(KEY);
+      document.getElementById('profilesBox').style.display = 'none';
+      alert("Cleared.");
+    }
+
+    // Education material generator
+    const overlay = document.getElementById('overlay');
+    const eduText = document.getElementById('eduText');
+    document.getElementById('openEduBtn').addEventListener('click', () => openModal());
+
+    function openModal(){
+      eduText.value = buildLeaflet();
+      overlay.style.display = 'flex';
+      overlay.setAttribute('aria-hidden','false');
+    }
+    function closeModal(){
+      overlay.style.display = 'none';
+      overlay.setAttribute('aria-hidden','true');
+    }
+
+    function buildLeaflet(){
+      const today = new Date().toLocaleDateString();
+      return (
+`SAATHCARE INDIA — ELDER WELLBEING & LONELINESS SUPPORT LEAFLET
+Date: ${today}
+
+WHY THIS MATTERS
+Loneliness can affect sleep, mood, energy, and health. Regular human contact and routines help.
+
+DAILY / WEEKLY ROUTINE (SIMPLE)
+- Daily: 10–20 min walk or chair exercises (as able), sunlight, hydration
+- Weekly: at least 2 social interactions (call/visit) + 1 group activity
+
+CONNECT (SOCIAL)
+- Join a “Saath Circle” (small weekly group)
+- Pick one “buddy” for regular check-ins
+- Share stories, music, prayer, skills, and local events
+
+CARE (HEALTH)
+- Keep a simple health calendar: check-ups, medicines, vision/dental, mobility aids
+- If you feel persistent low mood, poor sleep, appetite changes for 2+ weeks: consult a clinician
+
+SAFETY (PROTECT)
+- Avoid sharing OTP or banking info with unknown callers
+- Keep emergency contacts written near the phone
+- Improve home safety: lighting, remove loose rugs, handrails if needed
+
+HELP NOW
+- Elderline (National Helpline for Senior Citizens): 14567 (toll-free), 8 AM–8 PM, all days
+  Services include information, guidance, emotional support, and field intervention support.
+(For emergencies, contact local emergency services in your area.)
+
+This leaflet is educational and does not replace professional medical advice.`
+      );
+    }
+
+    async function copyEdu(){
+      try{
+        await navigator.clipboard.writeText(eduText.value);
+        alert("Copied to clipboard.");
+      }catch(e){
+        alert("Copy not supported. Please select and copy manually.");
+      }
+    }
+    function downloadEdu(){
+      const blob = new Blob([eduText.value], {type:"text/plain"});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "SaathCare_Elder_Leaflet.txt";
+      a.click();
+    }
+    function printEdu(){
+      const w = window.open("", "_blank");
+      w.document.write(`
+        <html><head><title>SaathCare Leaflet</title>
+        <style>
+          body{font-family:Arial, sans-serif; white-space:pre-wrap; font-size:12px; line-height:1.4; padding:20px;}
+        </style></head>
+        <body>${escapeHtml(eduText.value)}</body></html>
+      `);
+      w.document.close();
+      w.focus();
+      w.print();
+      w.close();
+    }
+    function escapeHtml(str){
+      return str.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+    }
+
+    // Close modal if user clicks outside
+    overlay.addEventListener('click', (e) => {
+      if(e.target === overlay) closeModal();
+    });
+  </script>
+</body>
+</html>

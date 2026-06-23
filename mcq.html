@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>MCQ Generator</title>
+
+<!-- ✅ CORRECT PDF.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+
+<style>
+body { font-family: Arial; background:#f4f6f9; }
+.container { max-width:900px; margin:auto; padding:20px; }
+
+.card {
+  background:white;
+  padding:15px;
+  margin:15px 0;
+  border-radius:8px;
+}
+
+button {
+  padding:8px 12px;
+  background:#0078d4;
+  color:white;
+  border:none;
+  border-radius:5px;
+}
+
+.accordion {
+  background:#0078d4;
+  color:white;
+  padding:10px;
+  width:100%;
+  text-align:left;
+  border:none;
+  margin-top:10px;
+}
+
+.panel {
+  display:none;
+  padding:10px;
+  border:1px solid #ccc;
+}
+
+.correct { color:green; }
+.wrong { color:red; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>📘 MCQ Generator (Working Version)</h2>
+
+<div class="card">
+<input type="file" id="fileInput">
+<button onclick="deleteFile()">Delete</button>
+<p id="status">No file</p>
+</div>
+
+<div class="card">
+<button onclick="generate()">Generate MCQs</button>
+</div>
+
+<div id="output"></div>
+
+<div class="card">
+<button onclick="submit()">Submit</button>
+<h3 id="score"></h3>
+</div>
+
+</div>
+
+<script>
+
+let textData = "";
+let mcqs = [];
+let answers = [];
+
+// ✅ FILE LOAD (WORKING)
+document.getElementById("fileInput").addEventListener("change", async function(e){
+
+  const file = e.target.files[0];
+  if(!file) return;
+
+  // ✅ PDF case
+  if(file.type === "application/pdf"){
+
+    const reader = new FileReader();
+
+    reader.onload = async function(){
+
+      const pdf = await pdfjsLib.getDocument(new Uint8Array(this.result)).promise;
+
+      let text = "";
+
+      for(let i=1; i<=pdf.numPages; i++){
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        text += content.items.map(i => i.str).join(" ") + " ";
+      }
+
+      textData = text;
+      document.getElementById("status").innerText = "✅ PDF Loaded";
+
+    };
+
+    reader.readAsArrayBuffer(file);
+  }
+
+  // ✅ TXT case
+  else{
+    const reader = new FileReader();
+
+    reader.onload = function(e){
+      textData = e.target.result;
+      document.getElementById("status").innerText = "✅ Text Loaded";
+    };
+
+    reader.readAsText(file);
+  }
+});
+
+// ✅ DELETE
+function deleteFile(){
+  textData = "";
+  document.getElementById("fileInput").value = "";
+  document.getElementById("status").innerText = "File deleted";
+}
+
+// ✅ SIMPLE CLEAN SECTIONS (NON-BROKEN)
+function getSections(text){
+
+  let sections = [];
+
+  if(text.toLowerCase().includes("antibody") || text.toLowerCase().includes("antigen")){
+    sections.push({title:"Antibodies & Antigens"});
+  }
+
+  if(text.toLowerCase().includes("immune")){
+    sections.push({title:"Immune System"});
+  }
+
+  if(text.toLowerCase().includes("blood")){
+    sections.push({title:"Blood Group Concepts"});
+  }
+
+  if(sections.length === 0){
+    sections.push({title:"General Concepts"});
+  }
+
+  return sections;
+}
+
+// ✅ GENERATE MCQs
+function generate(){
+
+  if(!textData){
+    alert("Upload file first");
+    return;
+  }
+
+  mcqs = [];
+  answers = [];
+
+  let sentences = textData.split(".")
+      .filter(s => s.length > 50)
+      .slice(0,6);
+
+  let sections = getSections(textData);
+
+  let container = document.getElementById("output");
+  container.innerHTML = "";
+
+  let qIndex = 0;
+
+  sections.forEach(sec => {
+
+    let acc = document.createElement("button");
+    acc.className = "accordion";
+    acc.innerText = sec.title;
+
+    let panel = document.createElement("div");
+    panel.className = "panel";
+
+    sentences.forEach(s => {
+
+      let words = s.split(" ");
+      let answer = words[3];
+
+      let options = [
+        answer,
+        words[5] || "Option",
+        words[6] || "Option",
+        "None of the above"
+      ].sort(() => Math.random() - 0.5);
+
+      mcqs.push({answer});
+
+      let html = `<p><b>Q${qIndex+1}:</b> ${s.replace(answer, "_____")}</p>`;
+
+      options.forEach(o=>{
+        html += `<input type="radio" name="q${qIndex}" onclick="answers[${qIndex}]='${o}'"> ${o}<br>`;
+      });
+
+      html += `<p id="res${qIndex}"></p>`;
+      panel.innerHTML += html;
+
+      qIndex++;
+    });
+
+    acc.onclick = function(){
+      panel.style.display = panel.style.display === "block" ? "none" : "block";
+    };
+
+    container.appendChild(acc);
+    container.appendChild(panel);
+  });
+}
+
+// ✅ SUBMIT
+function submit(){
+
+  let score = 0;
+
+  mcqs.forEach((q,i)=>{
+    let res = document.getElementById("res"+i);
+
+    if(answers[i] === q.answer){
+      score++;
+      res.innerHTML = "<span class='correct'>✅ Correct</span>";
+    } else {
+      res.innerHTML = "<span class='wrong'>❌ Wrong</span>";
+    }
+  });
+
+  document.getElementById("score").innerText = "Score: " + score + "/" + mcqs.length;
+}
+
+</script>
+
+</body>
+</html>

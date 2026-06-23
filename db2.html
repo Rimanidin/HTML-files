@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Management Dashboard</title>
+
+<!-- Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+body { margin:0; font-family:Arial; background:#f4f6f8; }
+
+.header {
+  background:#2c3e50;
+  color:white;
+  padding:12px;
+  text-align:center;
+  font-size:20px;
+  font-weight:bold;
+}
+
+.container {
+  display:flex;
+  height:calc(100vh - 50px);
+}
+
+/* LEFT PANEL */
+.sidebar {
+  width:220px;
+  background:#1f4e79;
+  color:white;
+  padding:15px;
+}
+
+.sidebar h3 {
+  text-align:center;
+  margin-bottom:15px;
+}
+
+.sidebar select,
+.sidebar button {
+  width:100%;
+  margin-top:8px;
+}
+
+/* RIGHT PANEL */
+.content {
+  flex:1;
+  padding:15px;
+  overflow:auto;
+}
+
+/* TABLE */
+.table-container {
+  background:white;
+  padding:10px;
+  box-shadow:0 2px 5px rgba(0,0,0,0.1);
+  overflow:auto;
+  max-height:300px;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+}
+
+th, td {
+  border:1px solid #ccc;
+  padding:6px;
+}
+
+th { background:#e9ecef; }
+
+/* CHART */
+.chart-box {
+  margin-top:15px;
+  background:white;
+  padding:10px;
+  height:180px;
+  box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+canvas {
+  height:160px !important;
+}
+
+button {
+  padding:8px;
+  background:#1f4e79;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">Management Dashboard</div>
+
+<div class="container">
+
+<!-- ✅ LEFT FILTER PANEL -->
+<div class="sidebar">
+
+<h3>REPORTS</h3>
+
+<input type="file" id="fileInput"><br>
+
+<b>Category</b>
+<select id="categoryFilter" multiple size="6"></select>
+
+<b>Release</b>
+<select id="releaseFilter" multiple size="4">
+<option value="V26Q2">V26Q2</option>
+<option value="V26Q1">V26Q1</option>
+<option value="V25Q4">V25Q4</option>
+<option value="V25Q3">V25Q3</option>
+</select>
+
+<button onclick="applyFilters()">Apply</button>
+
+<br><br>
+
+<b>Chart Type</b><br>
+<label><input type="radio" name="chartType" value="bar" checked> Bar</label><br>
+<label><input type="radio" name="chartType" value="pie"> Pie</label><br>
+<label><input type="radio" name="chartType" value="line"> Line</label><br>
+
+<button onclick="generateChart()">Generate Chart</button>
+
+</div>
+
+<!-- ✅ RIGHT DISPLAY -->
+<div class="content">
+
+<div class="table-container">
+<table id="dataTable"></table>
+</div>
+
+<div class="chart-box">
+<canvas id="chartCanvas"></canvas>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let data = [];
+let filteredData = [];
+let selectedReleases = [];
+let chartInstance;
+
+const allReleases = ["V26Q2","V26Q1","V25Q4","V25Q3"];
+
+// ================= UPLOAD =================
+fileInput.onchange = e => {
+
+let reader = new FileReader();
+
+reader.onload = evt => {
+
+let wb = XLSX.read(evt.target.result,{type:'binary'});
+let sheet = wb.Sheets[wb.SheetNames[0]];
+
+data = XLSX.utils.sheet_to_json(sheet);
+
+populateCategories();
+applyFilters(); // show initial
+};
+
+reader.readAsBinaryString(e.target.files[0]);
+};
+
+// ================= CATEGORY =================
+function populateCategories(){
+
+categoryFilter.innerHTML = "";
+
+let unique = [...new Set(data.map(r=>r["Category of Work(Features)"]))];
+
+unique.forEach(v=>{
+if(v && v!="Total Features"){
+let opt = document.createElement("option");
+opt.value = v;
+opt.text = v;
+categoryFilter.appendChild(opt);
+}
+});
+}
+
+// ================= FILTER =================
+function applyFilters(){
+
+let cats = [...categoryFilter.selectedOptions].map(o=>o.value);
+selectedReleases = [...releaseFilter.selectedOptions].map(o=>o.value);
+
+if(selectedReleases.length === 0){
+selectedReleases = allReleases;
+}
+
+filteredData = data.filter(row=>{
+
+let c = cats.length === 0 || cats.includes(row["Category of Work(Features)"]);
+
+let r = selectedReleases.some(rel => Number(row[rel]||0) > 0);
+
+return c && r;
+
+});
+
+renderTable();
+}
+
+// ================= TABLE =================
+function renderTable(){
+
+let html = "<thead><tr><th>Category</th>";
+
+selectedReleases.forEach(r=>{
+html += `<th>${r}</th>`;
+});
+
+html += "</tr></thead><tbody>";
+
+filteredData.forEach(row=>{
+html += "<tr>";
+
+html += `<td>${row["Category of Work(Features)"]}</td>`;
+
+selectedReleases.forEach(r=>{
+html += `<td>${row[r] || 0}</td>`;
+});
+
+html += "</tr>";
+});
+
+html += "</tbody>";
+
+dataTable.innerHTML = html;
+}
+
+// ================= CHART =================
+function generateChart(){
+
+if(chartInstance) chartInstance.destroy();
+
+// chart type
+let type = document.querySelector('input[name="chartType"]:checked').value;
+
+// labels (categories)
+let labels = filteredData.map(r=>r["Category of Work(Features)"]);
+
+// datasets per release
+let datasets = selectedReleases.map(r=>({
+label: r,
+data: filteredData.map(row => Number(row[r] || 0)),
+backgroundColor: `hsl(${Math.random()*360},70%,60%)`
+}));
+
+chartInstance = new Chart(
+document.getElementById("chartCanvas"),
+{
+type: type,
+data: { labels, datasets },
+options: { responsive:true }
+}
+);
+
+}
+
+</script>
+
+</body>
+</html>

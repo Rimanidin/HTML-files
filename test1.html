@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Project One‑Pager Dashboard</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .dashboard {
+      max-width: 1100px;
+      margin: auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #2c3e50;
+    }
+
+    h2 {
+      margin-bottom: 8px;
+      color: #34495e;
+      border-bottom: 2px solid #e0e6ed;
+      padding-bottom: 4px;
+    }
+
+    .section {
+      margin-bottom: 24px;
+    }
+
+    label {
+      font-weight: 600;
+      display: block;
+      margin-top: 10px;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      border: 1px solid #cfd6e0;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid #dce2ea;
+      padding: 8px;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f0f3f7;
+    }
+
+    .status {
+      font-weight: 600;
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard">
+    <h1>📊 Project One‑Pager Dashboard</h1>
+
+    <!-- Overview -->
+    <div class="section">
+      <h2>Project Overview</h2>
+      <div class="grid">
+        <div>
+          <label>Project Name</label>
+          <input type="text" placeholder="Enter project name" />
+        </div>
+        <div>
+          <label>Owner</label>
+          <input type="text" value="Dinesh Tripathi" />
+        </div>
+        <div>
+          <label>Status</label>
+          <select class="status">
+            <option>On Track</option>
+            <option>At Risk</option>
+            <option>Delayed</option>
+          </select>
+        </div>
+        <div>
+          <label>Reporting Period</label>
+          <input type="text" placeholder="e.g., May 2026" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Outcomes -->
+    <div class="section">
+      <h2>🎯 Outcomes</h2>
+      <textarea placeholder="Describe the key outcomes and success criteria"></textarea>
+    </div>
+
+    <!-- Deliverables -->
+    <div class="section">
+      <h2>📦 Deliverables</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Deliverable</th>
+            <th>Owner</th>
+            <th>Due Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td contenteditable="true">Enter deliverable</td>
+            <td contenteditable="true">Owner name</td>
+            <td contenteditable="true">MM/DD/YYYY</td>
+            <td>
+              <select>
+                <option>Not Started</option>
+                <option>In Progress</option>
+                <option>Complete</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td contenteditable="true">Enter deliverable</td>
+            <td contenteditable="true">Owner name</td>
+            <td contenteditable="true">MM/DD/YYYY</td>
+            <td>
+              <select>
+                <option>Not Started</option>
+                <option>In Progress</option>
+                <option>Complete</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Priority -->
+    <div class="section">
+      <h2>🚦 Priority</h2>
+      <label>Priority Level</label>
+      <select>
+        <option>High</option>
+        <option>Medium</option>
+        <option>Low</option>
+      </select>
+
+      <label>Reason for Priority</label>
+      <textarea placeholder="Explain why this priority is set"></textarea>
+    </div>
+
+    <!-- Risks -->
+    <div class="section">
+      <h2>⚠️ Risks & Dependencies</h2>
+      <textarea placeholder="List key risks, dependencies, and mitigation plans"></textarea>
+    </div>
+
+    <!-- Next Steps -->
+    <div class="section">
+      <h2>✅ Key Next Steps</h2>
+      <textarea placeholder="List upcoming actions, owners, and dates"></textarea>
+    </div>
+
+    <div class="footer-note">
+      Tip: This one‑pager works well for weekly project reviews and leadership updates.
+    </div>
+  </div>
+</body>
+</html>

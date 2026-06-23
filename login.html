@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wellness Heart Clinic - Patient Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url(EMR4.png) center/cover no-repeat;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px;
+            padding-left: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+                body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(30, 97, 176, 0.6);
+            z-index: 1;
+        }
+
+        .login-container {
+            background:rgba(30, 97, 176, 0.6);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 320px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo-section {
+            margin-bottom: 15px;
+        }
+
+        .title-with-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 3px;
+        }
+
+        .heart-logo {
+            width: 28px;
+            height: 28px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+            animation: heartPulse 2s ease-in-out infinite;
+            transition: transform 0.3s ease;
+        }
+
+        .heart-logo:hover {
+            transform: scale(1.1);
+            animation-play-state: paused;
+        }
+
+        @keyframes heartPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7);
+            }
+            25% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 5px rgba(255, 107, 107, 0.4);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 0 10px rgba(255, 107, 107, 0.2);
+            }
+            75% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 5px rgba(255, 107, 107, 0.4);
+            }
+        }
+
+        .heart-logo svg {
+            width: 16px;
+            height: 16px;
+            fill: white;
+            animation: heartBeat 1.5s ease-in-out infinite;
+            transform-origin: center;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            14% {
+                transform: scale(1.15);
+            }
+            28% {
+                transform: scale(1);
+            }
+            42% {
+                transform: scale(1.15);
+            }
+            70% {
+                transform: scale(1);
+            }
+        }
+
+        .clinic-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 15px;
+            font-weight: 400;
+        }
+
+        .login-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            color: white;
+            margin-bottom: 3px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 11px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 10px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+        }
+
+        .remember-me input[type="checkbox"] {
+            margin-right: 5px;
+            width: auto;
+            transform: scale(0.8);
+        }
+
+        .remember-me label {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 400;
+            margin-bottom: 0;
+        }
+
+        .forgot-password {
+            color: #ffeb3b;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 8px;
+            background: #4fc3f7;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .login-btn:hover {
+            background: #29b6f6;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 195, 247, 0.4);
+        }
+
+        .divider {
+            position: relative;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .divider span {
+            background: rgba(25, 88, 165, 0.9);
+            padding: 0 10px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 10px;
+        }
+
+        .signup-link {
+            text-align: center;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .signup-link a {
+            color: #ffeb3b;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 9px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-container {
+            background: rgba(25, 88, 165, 0.95);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 15px;
+        }
+
+        .modal-header h3 {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-description {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 12px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .modal-body .form-group {
+            margin-bottom: 15px;
+        }
+
+        .modal-body .form-group label {
+            display: block;
+            color: white;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .modal-body .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-body .form-group input:focus {
+            outline: none;
+            border-color: #4fc3f7;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 10px;
+            background: #4fc3f7;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .reset-btn:hover {
+            background: #29b6f6;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 195, 247, 0.4);
+        }
+
+        .success-message {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.5);
+            color: #4CAF50;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding-left: 20px;
+            }
+            
+            .login-container {
+                padding: 20px 15px;
+                max-width: 280px;
+            }
+            
+            .title-with-logo {
+                gap: 8px;
+            }
+            
+            .heart-logo {
+                width: 22px;
+                height: 22px;
+            }
+            
+            .heart-logo svg {
+                width: 12px;
+                height: 12px;
+            }
+            
+            .heart-logo {
+                animation-duration: 2.5s;
+            }
+            
+            .clinic-title {
+                font-size: 16px;
+            }
+            
+            .subtitle {
+                font-size: 11px;
+            }
+            
+            .login-title {
+                font-size: 14px;
+            }
+            
+            .modal-container {
+                width: 95%;
+                padding: 20px;
+                max-width: 350px;
+            }
+            
+            .modal-header h3 {
+                font-size: 16px;
+            }
+            
+            .modal-description {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo-section">
+            <div class="title-with-logo">
+                <div class="heart-logo">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12,21.35L10.55,20.03C5.4,15.36 2,12.27 2,8.5 2,5.41 4.42,3 7.5,3C9.24,3 10.91,3.81 12,5.08C13.09,3.81 14.76,3 16.5,3C19.58,3 22,5.41 22,8.5C22,12.27 18.6,15.36 13.45,20.04L12,21.35Z"/>
+                    </svg>
+                </div>
+                <h1 class="clinic-title">Wellness Heart Clinic</h1>
+            </div>
+        </div>
+
+        <h2 class="login-title">Login to Your Account</h2>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username or Email</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <div class="remember-forgot">
+                <div class="remember-me">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">Remember me</label>
+                </div>
+                <a href="#" class="forgot-password" onclick="showForgotPasswordModal()">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+
+        <div class="divider">
+            <span>or</span>
+        </div>
+
+        <div class="signup-link">
+            Don't have an account? <a href="wellness-register.html">Sign up here</a>
+        </div>
+
+        <div class="footer">
+            © 2025 Wellness Heart Clinic. All rights reserved.
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>Reset Password</h3>
+                <button class="close-btn" onclick="closeForgotPasswordModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-description">Enter your email address and we'll send you a link to reset your password.</p>
+                <form id="forgotPasswordForm">
+                    <div class="form-group">
+                        <label for="resetEmail">Email Address</label>
+                        <input type="email" id="resetEmail" name="resetEmail" placeholder="Enter your email address" required>
+                    </div>
+                    <button type="submit" class="reset-btn">Send Reset Link</button>
+                </form>
+                <div id="resetSuccessMessage" class="success-message" style="display: none;">
+                    Password reset link sent to your email address!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load saved credentials on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedUsername = localStorage.getItem('wellnessUsername');
+            const savedPassword = localStorage.getItem('wellnessPassword');
+            const rememberCheckbox = document.getElementById('remember');
+            
+            if (savedUsername && savedPassword) {
+                document.getElementById('username').value = savedUsername;
+                document.getElementById('password').value = savedPassword;
+                rememberCheckbox.checked = true;
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('remember').checked;
+            
+            if (rememberMe) {
+                // Save credentials to localStorage
+                localStorage.setItem('wellnessUsername', username);
+                localStorage.setItem('wellnessPassword', password);
+            } else {
+                // Clear saved credentials
+                localStorage.removeItem('wellnessUsername');
+                localStorage.removeItem('wellnessPassword');
+            }
+            
+            // Here you would typically send the credentials to your server
+            // For demo purposes, simulate successful login
+            if (username && password) {
+                // Show success message briefly
+                const originalText = this.querySelector('button[type="submit"]').textContent;
+                this.querySelector('button[type="submit"]').textContent = 'Logging in...';
+                this.querySelector('button[type="submit"]').disabled = true;
+                
+                // Simulate server response time
+                setTimeout(() => {
+                    // Redirect to dashboard
+                    window.location.href = 'wellness-home.html';
+                }, 1000);
+            } else {
+                alert('Please enter both username and password');
+            }
+        });
+
+        // Handle remember me checkbox change
+        document.getElementById('remember').addEventListener('change', function() {
+            if (!this.checked) {
+                // If unchecked, clear saved credentials
+                localStorage.removeItem('wellnessUsername');
+                localStorage.removeItem('wellnessPassword');
+            }
+        });
+
+        // Modal functions
+        function showForgotPasswordModal() {
+            document.getElementById('forgotPasswordModal').classList.add('show');
+            document.getElementById('resetEmail').focus();
+        }
+
+        function closeForgotPasswordModal() {
+            document.getElementById('forgotPasswordModal').classList.remove('show');
+            document.getElementById('forgotPasswordForm').reset();
+            document.getElementById('resetSuccessMessage').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('forgotPasswordModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeForgotPasswordModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeForgotPasswordModal();
+            }
+        });
+
+        // Handle forgot password form submission
+        document.getElementById('forgotPasswordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('resetEmail').value.trim();
+            
+            if (email && isValidEmail(email)) {
+                // Show success message
+                document.getElementById('resetSuccessMessage').style.display = 'block';
+                
+                // Hide form temporarily
+                this.style.opacity = '0.5';
+                
+                // Here you would typically send the reset request to your server
+                console.log('Password reset requested for:', email);
+                
+                // Simulate processing time
+                setTimeout(() => {
+                    this.style.opacity = '1';
+                    this.reset();
+                    
+                    // Auto-close modal after showing success
+                    setTimeout(() => {
+                        closeForgotPasswordModal();
+                    }, 2000);
+                }, 1500);
+            }
+        });
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+    </script>
+</body>
+</html> 

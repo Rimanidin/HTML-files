@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Patient</title>
+<style>
+body{
+  margin:0;
+  font-family:Segoe UI;
+  background:#f4f6f5;
+  font-size:12px;
+}
+.header{
+  background:#eaf4ff;
+  padding:15px;
+}
+.tabs{
+  display:flex;
+  gap:15px;
+  border-bottom:1px solid #ccc;
+  padding:10px;
+}
+.section{
+  padding:15px;
+  background:white;
+  margin:10px;
+  border-radius:6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <strong id="name"></strong>
+  <span id="meta"></span>
+</div>
+
+<div class="tabs">
+  <div>Care Management</div>
+  <div>Vitals</div>
+  <div>Clinical</div>
+  <div>Documents</div>
+</div>
+
+<div class="section">
+  <h3>Care Plan</h3>
+  <p id="careplan"></p>
+</div>
+
+<script>
+const patients={
+  1:{
+    name:"Bessie Cooper",
+    meta:"Female · 69 yrs · Hypertension",
+    careplan:"Hypertension management with lifestyle modifications."
+  },
+  2:{
+    name:"John Smith",
+    meta:"Male · 57 yrs · Migraine",
+    careplan:"Migraine management & preventive therapy."
+  }
+};
+
+const id=new URLSearchParams(location.search).get("id");
+const p=patients[id];
+
+if(!p){
+  document.body.innerHTML="Patient not found";
+}else{
+  name.innerText="Patient: "+p.name;
+  meta.innerText=p.meta;
+  careplan.innerText=p.careplan;
+}
+</script>
+
+</body>
+</html>

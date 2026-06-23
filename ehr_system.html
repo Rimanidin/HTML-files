@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediChart EHR</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: #e2ddd6;
+    --accent: #2d6a4f;
+    --accent-light: #e8f5ee;
+    --accent2: #c84b31;
+    --accent2-light: #fdf0ed;
+    --text: #1a1a1a;
+    --text2: #5a5550;
+    --text3: #9a9390;
+    --warn: #d4860a;
+    --warn-light: #fef8ed;
+    --info: #1a5c8a;
+    --info-light: #e8f2fa;
+    --radius: 12px;
+    --radius-sm: 7px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
+
+  /* Layout */
+  .app { display: flex; height: 100vh; overflow: hidden; }
+  .sidebar { width: 240px; background: var(--text); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+  .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+  /* Sidebar */
+  .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .sidebar-logo h1 { font-family: 'DM Serif Display', serif; font-size: 22px; color: #fff; letter-spacing: -0.3px; }
+  .sidebar-logo span { font-size: 11px; color: rgba(255,255,255,0.45); letter-spacing: 1px; text-transform: uppercase; }
+  .nav { padding: 16px 12px; flex: 1; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer; color: rgba(255,255,255,0.6); font-size: 13px; font-weight: 500; transition: all .15s; margin-bottom: 2px; }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-item.active { background: var(--accent); color: #fff; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .sidebar-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+  .user-chip { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; }
+  .user-info { flex: 1; }
+  .user-info .name { font-size: 13px; color: #fff; font-weight: 500; }
+  .user-info .role { font-size: 11px; color: rgba(255,255,255,0.45); }
+
+  /* Header */
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 28px; height: 60px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .topbar-title { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text); }
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+  .btn { padding: 8px 16px; border-radius: var(--radius-sm); border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; transition: all .15s; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #245a42; }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface2); }
+  .btn-danger { background: var(--accent2-light); color: var(--accent2); border: 1px solid #f5c4b8; }
+  .btn-danger:hover { background: #f9ddd7; }
+  .search-wrap { position: relative; }
+  .search-wrap input { padding: 8px 12px 8px 34px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); font-family: 'DM Sans', sans-serif; font-size: 13px; width: 220px; outline: none; color: var(--text); }
+  .search-wrap input:focus { border-color: var(--accent); background: #fff; }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text3); pointer-events: none; }
+
+  /* Content */
+  .content { padding: 24px 28px; flex: 1; }
+
+  /* Cards / Panels */
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .panel-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .panel-header h2 { font-size: 15px; font-weight: 600; color: var(--text); }
+  .panel-body { padding: 20px; }
+
+  /* Stats row */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); margin-bottom: 6px; }
+  .stat-value { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); }
+  .stat-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .stat-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+
+  /* Patient table */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text3); padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--border); font-weight: 500; }
+  td { padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr.clickable:hover td { background: var(--surface2); cursor: pointer; }
+  .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .badge-green { background: var(--accent-light); color: var(--accent); }
+  .badge-red { background: var(--accent2-light); color: var(--accent2); }
+  .badge-warn { background: var(--warn-light); color: var(--warn); }
+  .badge-blue { background: var(--info-light); color: var(--info); }
+  .badge-gray { background: var(--surface2); color: var(--text2); }
+  .pat-name { font-weight: 500; color: var(--text); }
+  .pat-id { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+  /* Patient detail */
+  .detail-grid { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+  .detail-sidebar { display: flex; flex-direction: column; gap: 16px; }
+  .detail-main { display: flex; flex-direction: column; gap: 16px; }
+  .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--text3); }
+  .info-val { color: var(--text); font-weight: 500; text-align: right; }
+  .vital-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vital-card { background: var(--surface2); border-radius: var(--radius-sm); padding: 12px; }
+  .vital-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+  .vital-val { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--text); }
+  .vital-unit { font-size: 11px; color: var(--text3); font-family: 'DM Sans', sans-serif; }
+  .vital-status { font-size: 11px; margin-top: 2px; }
+  .diag-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .diag-item:last-child { border-bottom: none; }
+  .diag-code { font-size: 11px; font-weight: 600; color: var(--text3); background: var(--surface2); padding: 3px 7px; border-radius: 4px; white-space: nowrap; }
+  .diag-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .diag-date { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .note-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .note-item:last-child { border-bottom: none; }
+  .note-meta { font-size: 11px; color: var(--text3); margin-bottom: 5px; }
+  .note-text { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--surface); border-radius: var(--radius); width: 560px; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); transform: translateY(12px); transition: transform .2s; }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-header h2 { font-family: 'DM Serif Display', serif; font-size: 18px; }
+  .modal-body { padding: 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-input { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); background: var(--surface); outline: none; }
+  .form-input:focus { border-color: var(--accent); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-select { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); background: var(--surface); outline: none; cursor: pointer; }
+  .form-select:focus { border-color: var(--accent); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 0; }
+  .tab { padding: 11px 18px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text3); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .15s; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Page views */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 48px 20px; color: var(--text3); }
+  .empty svg { margin-bottom: 12px; opacity: 0.4; }
+  .empty p { font-size: 14px; }
+
+  /* Chronic disease highlight */
+  .chronic-flag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--accent2); font-weight: 500; }
+  .chronic-flag::before { content: '●'; font-size: 8px; }
+
+  /* Back button */
+  .back-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--text3); font-size: 13px; cursor: pointer; margin-bottom: 16px; }
+  .back-btn:hover { color: var(--text); }
+
+  /* Animations */
+  .fade-in { animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Alert */
+  .alert { padding: 12px 16px; border-radius: var(--radius-sm); font-size: 13px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .alert-warn { background: var(--warn-light); color: var(--warn); border: 1px solid #f5d98a; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <h1>MediChart</h1>
+      <span>EHR System v1.0</span>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('patients')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Patients
+      </div>
+      <div class="nav-item" onclick="showPage('chronic')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        Chronic Diseases
+      </div>
+      <div class="nav-item" onclick="showPage('appointments')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Appointments
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar">DR</div>
+        <div class="user-info">
+          <div class="name">Dr. Reena Shah</div>
+          <div class="role">General Physician</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Dashboard Page -->
+    <div class="page active fade-in" id="page-dashboard">
+      <div class="topbar">
+        <span class="topbar-title">Dashboard</span>
+        <div class="topbar-actions">
+          <span style="font-size:13px;color:var(--text3)" id="today-date"></span>
+        </div>
+      </div>
+      <div class="content">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Patients</div>
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-sub">Registered in system</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Chronic Disease</div>
+            <div class="stat-value" id="stat-chronic" style="color:var(--accent2)">0</div>
+            <div class="stat-sub"><span class="stat-dot" style="background:var(--accent2)"></span>Flagged patients</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Appointments Today</div>
+            <div class="stat-value" id="stat-appts">0</div>
+            <div class="stat-sub">Scheduled</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">High Risk</div>
+            <div class="stat-value" id="stat-highrisk" style="color:var(--warn)">0</div>
+            <div class="stat-sub"><span class="stat-dot" style="background:var(--warn)"></span>Require attention</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div class="panel">
+            <div class="panel-header"><h2>Recent Patients</h2><button class="btn btn-ghost" onclick="showPage('patients')">View all</button></div>
+            <div id="recent-patients-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><h2>Chronic Disease Breakdown</h2></div>
+            <div class="panel-body" id="disease-breakdown"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patients Page -->
+    <div class="page fade-in" id="page-patients">
+      <div class="topbar">
+        <span class="topbar-title">Patients</span>
+        <div class="topbar-actions">
+          <div class="search-wrap">
+            <span class="search-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input type="text" placeholder="Search patients…" id="patient-search" oninput="renderPatientTable()">
+          </div>
+          <button class="btn btn-primary" onclick="openAddPatient()">+ Add Patient</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Age / Sex</th>
+                  <th>Blood Type</th>
+                  <th>Conditions</th>
+                  <th>Risk Level</th>
+                  <th>Last Visit</th>
+                </tr>
+              </thead>
+              <tbody id="patient-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient Detail Page -->
+    <div class="page fade-in" id="page-patient-detail">
+      <div class="topbar">
+        <span class="topbar-title" id="detail-topbar-name">Patient Record</span>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" onclick="openEditPatient()">Edit Record</button>
+          <button class="btn btn-danger" onclick="deleteCurrentPatient()">Delete</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="back-btn" onclick="showPage('patients')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          Back to Patients
+        </div>
+        <div class="detail-grid">
+          <div class="detail-sidebar">
+            <div class="panel">
+              <div class="panel-header"><h2>Patient Info</h2></div>
+              <div class="panel-body" id="detail-info"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><h2>Vitals</h2></div>
+              <div class="panel-body" id="detail-vitals"></div>
+            </div>
+          </div>
+          <div class="detail-main">
+            <div class="panel">
+              <div class="tabs" id="detail-tabs">
+                <div class="tab active" onclick="switchTab('diagnoses')">Diagnoses</div>
+                <div class="tab" onclick="switchTab('medications')">Medications</div>
+                <div class="tab" onclick="switchTab('notes')">Clinical Notes</div>
+                <div class="tab" onclick="switchTab('history')">Visit History</div>
+              </div>
+              <div class="panel-body" id="detail-tab-content"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chronic Diseases Page -->
+    <div class="page fade-in" id="page-chronic">
+      <div class="topbar">
+        <span class="topbar-title">Chronic Disease Registry</span>
+      </div>
+      <div class="content">
+        <div class="alert alert-warn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Patients flagged with chronic conditions require regular monitoring and follow-up.
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Patients with Chronic Conditions</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Age</th>
+                  <th>Condition(s)</th>
+                  <th>Risk</th>
+                  <th>Last Visit</th>
+                  <th>Next Review</th>
+                </tr>
+              </thead>
+              <tbody id="chronic-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appointments Page -->
+    <div class="page fade-in" id="page-appointments">
+      <div class="topbar">
+        <span class="topbar-title">Appointments</span>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" onclick="openAddAppt()">+ Schedule</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Date & Time</th>
+                  <th>Type</th>
+                  <th>Doctor</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="appt-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main -->
+</div><!-- end app -->
+
+<!-- Add/Edit Patient Modal -->
+<div class="modal-overlay" id="patient-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="patient-modal-title">Add New Patient</h2>
+      <button class="btn btn-ghost" onclick="closeModal('patient-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-patient-id">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="f-fname" placeholder="e.g. Priya"></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="f-lname" placeholder="e.g. Sharma"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Date of Birth</label><input class="form-input" type="date" id="f-dob"></div>
+        <div class="form-group"><label class="form-label">Sex</label>
+          <select class="form-select" id="f-sex"><option>Female</option><option>Male</option><option>Other</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Blood Type</label>
+          <select class="form-select" id="f-blood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Contact Number</label><input class="form-input" id="f-contact" placeholder="+91 98765 43210"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="f-address" placeholder="e.g. 12 MG Road, Mumbai"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Height (cm)</label><input class="form-input" type="number" id="f-height" placeholder="170"></div>
+        <div class="form-group"><label class="form-label">Weight (kg)</label><input class="form-input" type="number" id="f-weight" placeholder="70"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Blood Pressure</label><input class="form-input" id="f-bp" placeholder="120/80"></div>
+        <div class="form-group"><label class="form-label">Blood Sugar (mg/dL)</label><input class="form-input" type="number" id="f-sugar" placeholder="90"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Chronic Conditions (comma separated)</label>
+        <input class="form-input" id="f-conditions" placeholder="e.g. Type 2 Diabetes, Hypertension">
+      </div>
+      <div class="form-group"><label class="form-label">Current Medications (comma separated)</label>
+        <input class="form-input" id="f-meds" placeholder="e.g. Metformin 500mg, Lisinopril 10mg">
+      </div>
+      <div class="form-group"><label class="form-label">Risk Level</label>
+        <select class="form-select" id="f-risk"><option>Low</option><option>Medium</option><option>High</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Clinical Notes</label>
+        <textarea class="form-input" id="f-notes" rows="3" placeholder="Any relevant clinical notes…" style="resize:vertical"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('patient-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePatient()">Save Patient</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Appointment Modal -->
+<div class="modal-overlay" id="appt-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Schedule Appointment</h2>
+      <button class="btn btn-ghost" onclick="closeModal('appt-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Patient</label>
+        <select class="form-select" id="a-patient"></select>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="a-date"></div>
+        <div class="form-group"><label class="form-label">Time</label><input class="form-input" type="time" id="a-time"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Appointment Type</label>
+        <select class="form-select" id="a-type">
+          <option>General Checkup</option>
+          <option>Follow-up</option>
+          <option>Chronic Disease Review</option>
+          <option>Blood Test</option>
+          <option>Emergency</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Doctor</label><input class="form-input" id="a-doctor" value="Dr. Reena Shah"></div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-select" id="a-status"><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('appt-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAppt()">Schedule</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data ────────────────────────────────────────────────────────────────────
+let patients = [
+  { id:'P001', fname:'Priya', lname:'Sharma', dob:'1975-03-14', sex:'Female', blood:'B+', contact:'+91 98201 34567', address:'45 Linking Road, Mumbai', height:162, weight:72, bp:'138/88', sugar:210, conditions:['Type 2 Diabetes','Hypertension'], meds:['Metformin 500mg','Lisinopril 10mg'], risk:'High', notes:'Patient has poor glycemic control. Referred to endocrinologist.', lastVisit:'2024-12-10', nextReview:'2025-01-15' },
+  { id:'P002', fname:'Arjun', lname:'Mehta', dob:'1968-07-22', sex:'Male', blood:'O+', contact:'+91 97654 21098', address:'12 Bandra West, Mumbai', height:175, weight:88, bp:'145/92', sugar:185, conditions:['Hypertension','Coronary Artery Disease'], meds:['Amlodipine 5mg','Aspirin 75mg','Atorvastatin 20mg'], risk:'High', notes:'History of MI in 2021. Regular cardiac monitoring required.', lastVisit:'2024-12-08', nextReview:'2025-01-08' },
+  { id:'P003', fname:'Sunita', lname:'Rao', dob:'1982-11-05', sex:'Female', blood:'A+', contact:'+91 99870 65432', address:'7 Juhu, Mumbai', height:158, weight:64, bp:'118/76', sugar:88, conditions:[], meds:[], risk:'Low', notes:'Annual checkup. All vitals normal.', lastVisit:'2024-11-20', nextReview:'2025-11-20' },
+  { id:'P004', fname:'Rajesh', lname:'Patel', dob:'1960-01-30', sex:'Male', blood:'AB+', contact:'+91 98333 12345', address:'88 Worli, Mumbai', height:168, weight:80, bp:'152/96', sugar:240, conditions:['Type 2 Diabetes','Hypertension','Chronic Kidney Disease'], meds:['Insulin Glargine','Metformin 1000mg','Telmisartan 40mg'], risk:'High', notes:'CKD Stage 3. Nephrology consult ongoing. Restrict protein diet.', lastVisit:'2024-12-12', nextReview:'2024-12-28' },
+  { id:'P005', fname:'Meera', lname:'Nair', dob:'1990-06-18', sex:'Female', blood:'O-', contact:'+91 91234 56789', address:'23 Andheri East, Mumbai', height:165, weight:58, bp:'110/70', sugar:92, conditions:['Asthma'], meds:['Salbutamol inhaler','Budesonide inhaler'], risk:'Medium', notes:'Seasonal exacerbations. Keep rescue inhaler available.', lastVisit:'2024-10-15', nextReview:'2025-04-15' },
+  { id:'P006', fname:'Vikram', lname:'Singh', dob:'1955-09-09', sex:'Male', blood:'B-', contact:'+91 93210 98765', address:'5 Powai, Mumbai', height:172, weight:95, bp:'158/100', sugar:310, conditions:['Type 2 Diabetes','Hypertension','Obesity'], meds:['Glimepiride 2mg','Metformin 500mg','Amlodipine 10mg'], risk:'High', notes:'BMI 32. Lifestyle counseling initiated. Dietitian referral.', lastVisit:'2024-12-05', nextReview:'2025-01-05' },
+  { id:'P007', fname:'Kavitha', lname:'Menon', dob:'1995-04-25', sex:'Female', blood:'A-', contact:'+91 87654 32109', address:'34 Thane, Mumbai', height:160, weight:55, bp:'115/72', sugar:84, conditions:[], meds:[], risk:'Low', notes:'Healthy adult. Routine vaccination updated.', lastVisit:'2024-09-10', nextReview:'2025-09-10' },
+  { id:'P008', fname:'Suresh', lname:'Kumar', dob:'1972-12-03', sex:'Male', blood:'O+', contact:'+91 98765 43210', address:'67 Dadar, Mumbai', height:170, weight:78, bp:'128/82', sugar:102, conditions:['COPD'], meds:['Tiotropium inhaler','Formoterol inhaler'], risk:'Medium', notes:'Ex-smoker. Pulmonary function test due.', lastVisit:'2024-11-28', nextReview:'2025-02-28' },
+];
+
+let appointments = [
+  { id:'A001', patientId:'P001', date:'2025-01-15', time:'10:00', type:'Chronic Disease Review', doctor:'Dr. Reena Shah', status:'Scheduled' },
+  { id:'A002', patientId:'P002', date:'2025-01-08', time:'11:30', type:'Follow-up', doctor:'Dr. Reena Shah', status:'Scheduled' },
+  { id:'A003', patientId:'P004', date:'2024-12-28', time:'09:00', type:'Chronic Disease Review', doctor:'Dr. Reena Shah', status:'Scheduled' },
+  { id:'A004', patientId:'P005', date:'2025-04-15', time:'14:00', type:'Follow-up', doctor:'Dr. Reena Shah', status:'Scheduled' },
+  { id:'A005', patientId:'P003', date:'2024-12-13', time:'16:00', type:'General Checkup', doctor:'Dr. Reena Shah', status:'Completed' },
+];
+
+let currentPatientId = null;
+let currentTab = 'diagnoses';
+let editMode = false;
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function calcAge(dob) {
+  const d = new Date(dob), now = new Date();
+  let age = now.getFullYear() - d.getFullYear();
+  if (now < new Date(now.getFullYear(), d.getMonth(), d.getDate())) age--;
+  return age;
+}
+function riskBadge(r) {
+  if (r==='High') return '<span class="badge badge-red">High</span>';
+  if (r==='Medium') return '<span class="badge badge-warn">Medium</span>';
+  return '<span class="badge badge-green">Low</span>';
+}
+function isChronic(p) { return p.conditions && p.conditions.length > 0; }
+function bpStatus(bp) {
+  const parts = bp.split('/');
+  const sys = parseInt(parts[0]);
+  if (sys >= 140) return '<span style="color:var(--accent2)">High</span>';
+  if (sys >= 120) return '<span style="color:var(--warn)">Elevated</span>';
+  return '<span style="color:var(--accent)">Normal</span>';
+}
+function sugarStatus(s) {
+  if (s >= 200) return '<span style="color:var(--accent2)">High</span>';
+  if (s >= 100) return '<span style="color:var(--warn)">Borderline</span>';
+  return '<span style="color:var(--accent)">Normal</span>';
+}
+function conditionsBadges(conditions) {
+  if (!conditions || conditions.length === 0) return '<span class="badge badge-gray">None</span>';
+  return conditions.map(c => `<span class="badge badge-blue" style="margin:2px">${c}</span>`).join('');
+}
+function nextId(prefix, arr) {
+  const nums = arr.map(x => parseInt(x.id.replace(prefix,''))).filter(n => !isNaN(n));
+  return prefix + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3,'0');
+}
+
+// ── Pages ────────────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const navMap = {dashboard:0, patients:1, chronic:2, appointments:3};
+  const navItems = document.querySelectorAll('.nav-item');
+  if (navMap[name] !== undefined) navItems[navMap[name]].classList.add('active');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'patients') renderPatientTable();
+  if (name === 'chronic') renderChronic();
+  if (name === 'appointments') renderAppts();
+}
+
+// ── Dashboard ────────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const chronic = patients.filter(isChronic);
+  const highrisk = patients.filter(p => p.risk === 'High');
+  const today = new Date().toISOString().split('T')[0];
+  const todayAppts = appointments.filter(a => a.date === today);
+
+  document.getElementById('stat-total').textContent = patients.length;
+  document.getElementById('stat-chronic').textContent = chronic.length;
+  document.getElementById('stat-appts').textContent = todayAppts.length;
+  document.getElementById('stat-highrisk').textContent = highrisk.length;
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+  // Recent patients
+  const recent = [...patients].sort((a,b) => new Date(b.lastVisit) - new Date(a.lastVisit)).slice(0,5);
+  document.getElementById('recent-patients-list').innerHTML = recent.map(p => `
+    <div style="display:flex;align-items:center;padding:12px 20px;border-bottom:1px solid var(--border);cursor:pointer;gap:12px" onclick="viewPatient('${p.id}')" class="clickable">
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--accent);flex-shrink:0">${p.fname[0]}${p.lname[0]}</div>
+      <div style="flex:1"><div style="font-weight:500;font-size:13px">${p.fname} ${p.lname}</div><div style="font-size:11px;color:var(--text3)">${calcAge(p.dob)} yrs · Last visit ${p.lastVisit}</div></div>
+      ${riskBadge(p.risk)}
+    </div>
+  `).join('');
+
+  // Disease breakdown
+  const counts = {};
+  patients.forEach(p => p.conditions.forEach(c => counts[c] = (counts[c]||0)+1));
+  const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  document.getElementById('disease-breakdown').innerHTML = sorted.length ? sorted.map(([name, count]) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:13px;color:var(--text)">${name}</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:80px;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden">
+          <div style="width:${Math.round((count/patients.length)*100)}%;height:100%;background:var(--accent);border-radius:3px"></div>
+        </div>
+        <span style="font-size:13px;font-weight:500;color:var(--text);min-width:20px">${count}</span>
+      </div>
+    </div>
+  `).join('') : '<p style="color:var(--text3);font-size:13px">No chronic conditions recorded.</p>';
+}
+
+// ── Patient Table ─────────────────────────────────────────────────────────────
+function renderPatientTable() {
+  const q = (document.getElementById('patient-search')?.value || '').toLowerCase();
+  const filtered = patients.filter(p =>
+    `${p.fname} ${p.lname} ${p.id}`.toLowerCase().includes(q)
+  );
+  document.getElementById('patient-tbody').innerHTML = filtered.length ? filtered.map(p => `
+    <tr class="clickable" onclick="viewPatient('${p.id}')">
+      <td><div class="pat-name">${p.fname} ${p.lname}</div><div class="pat-id">${p.id}</div></td>
+      <td>${calcAge(p.dob)} / ${p.sex}</td>
+      <td><span class="badge badge-gray">${p.blood}</span></td>
+      <td>${conditionsBadges(p.conditions)}</td>
+      <td>${riskBadge(p.risk)}</td>
+      <td style="color:var(--text3)">${p.lastVisit}</td>
+    </tr>
+  `).join('') : `<tr><td colspan="6"><div class="empty"><p>No patients found.</p></div></td></tr>`;
+}
+
+// ── Patient Detail ────────────────────────────────────────────────────────────
+function viewPatient(id) {
+  currentPatientId = id;
+  const p = patients.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('detail-topbar-name').textContent = `${p.fname} ${p.lname}`;
+  document.getElementById('page-patient-detail').classList.add('fade-in');
+
+  // Info
+  document.getElementById('detail-info').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:var(--accent)">${p.fname[0]}${p.lname[0]}</div>
+      <div><div style="font-size:16px;font-weight:600">${p.fname} ${p.lname}</div><div style="font-size:12px;color:var(--text3)">${p.id} · ${p.sex}</div></div>
+    </div>
+    ${[
+      ['Date of Birth', p.dob],
+      ['Age', calcAge(p.dob) + ' years'],
+      ['Blood Type', p.blood],
+      ['Contact', p.contact],
+      ['Address', p.address],
+      ['Last Visit', p.lastVisit],
+      ['Next Review', p.nextReview],
+      ['Risk Level', riskBadge(p.risk)],
+    ].map(([l,v]) => `<div class="info-row"><span class="info-label">${l}</span><span class="info-val">${v}</span></div>`).join('')}
+  `;
+
+  // Vitals
+  const bmiRaw = p.weight / ((p.height/100)**2);
+  const bmi = bmiRaw.toFixed(1);
+  const bmiNote = bmiRaw < 18.5 ? 'Underweight' : bmiRaw < 25 ? 'Normal' : bmiRaw < 30 ? 'Overweight' : 'Obese';
+  document.getElementById('detail-vitals').innerHTML = `
+    <div class="vital-grid">
+      <div class="vital-card"><div class="vital-label">Blood Pressure</div><div class="vital-val">${p.bp}</div><div class="vital-unit">mmHg</div><div class="vital-status">${bpStatus(p.bp)}</div></div>
+      <div class="vital-card"><div class="vital-label">Blood Sugar</div><div class="vital-val">${p.sugar}</div><div class="vital-unit">mg/dL</div><div class="vital-status">${sugarStatus(p.sugar)}</div></div>
+      <div class="vital-card"><div class="vital-label">BMI</div><div class="vital-val">${bmi}</div><div class="vital-unit">${bmiNote}</div></div>
+      <div class="vital-card"><div class="vital-label">Weight / Height</div><div class="vital-val">${p.weight} kg</div><div class="vital-unit">${p.height} cm</div></div>
+    </div>
+  `;
+
+  currentTab = 'diagnoses';
+  renderTab();
+  document.querySelectorAll('#detail-tabs .tab').forEach((t,i) => t.classList.toggle('active', i===0));
+  showPage('patient-detail');
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('#detail-tabs .tab').forEach(t => {
+    t.classList.toggle('active', t.textContent.toLowerCase().replace(' ','') === tab);
+  });
+  renderTab();
+}
+
+function renderTab() {
+  const p = patients.find(x => x.id === currentPatientId);
+  if (!p) return;
+  let html = '';
+  if (currentTab === 'diagnoses') {
+    html = p.conditions.length ? p.conditions.map(c => `
+      <div class="diag-item">
+        <span class="diag-code">ICD-10</span>
+        <div><div class="diag-name">${c}</div><div class="diag-date">Diagnosed · Ongoing condition</div></div>
+      </div>
+    `).join('') : '<div class="empty"><p>No diagnoses recorded.</p></div>';
+  } else if (currentTab === 'medications') {
+    html = p.meds.length ? p.meds.map(m => `
+      <div class="diag-item">
+        <span class="diag-code">Rx</span>
+        <div><div class="diag-name">${m}</div><div class="diag-date">Active prescription</div></div>
+      </div>
+    `).join('') : '<div class="empty"><p>No medications recorded.</p></div>';
+  } else if (currentTab === 'notes') {
+    html = p.notes ? `<div class="note-item"><div class="note-meta">Dr. Reena Shah · ${p.lastVisit}</div><div class="note-text">${p.notes}</div></div>` : '<div class="empty"><p>No clinical notes.</p></div>';
+  } else if (currentTab === 'history') {
+    const patAppts = appointments.filter(a => a.patientId === p.id).sort((a,b) => new Date(b.date)-new Date(a.date));
+    html = patAppts.length ? patAppts.map(a => `
+      <div class="note-item">
+        <div class="note-meta">${a.date} at ${a.time} · ${a.doctor}</div>
+        <div class="note-text">${a.type} — <span class="badge ${a.status==='Completed'?'badge-green':a.status==='Cancelled'?'badge-red':'badge-blue'}">${a.status}</span></div>
+      </div>
+    `).join('') : '<div class="empty"><p>No appointment history.</p></div>';
+  }
+  document.getElementById('detail-tab-content').innerHTML = html;
+}
+
+// ── Chronic Page ──────────────────────────────────────────────────────────────
+function renderChronic() {
+  const chronic = patients.filter(isChronic);
+  document.getElementById('chronic-tbody').innerHTML = chronic.length ? chronic.map(p => `
+    <tr class="clickable" onclick="viewPatient('${p.id}')">
+      <td><div class="pat-name">${p.fname} ${p.lname}</div><div class="pat-id">${p.id}</div></td>
+      <td>${calcAge(p.dob)}</td>
+      <td>${conditionsBadges(p.conditions)}</td>
+      <td>${riskBadge(p.risk)}</td>
+      <td style="color:var(--text3)">${p.lastVisit}</td>
+      <td style="color:var(--text3)">${p.nextReview || '—'}</td>
+    </tr>
+  `).join('') : `<tr><td colspan="6"><div class="empty"><p>No chronic disease patients.</p></div></td></tr>`;
+}
+
+// ── Appointments ──────────────────────────────────────────────────────────────
+function renderAppts() {
+  document.getElementById('appt-tbody').innerHTML = appointments.sort((a,b) => new Date(a.date)-new Date(b.date)).map(a => {
+    const p = patients.find(x => x.id === a.patientId);
+    return `
+      <tr>
+        <td><div class="pat-name">${p ? p.fname+' '+p.lname : 'Unknown'}</div><div class="pat-id">${a.patientId}</div></td>
+        <td>${a.date} at ${a.time}</td>
+        <td><span class="badge badge-blue">${a.type}</span></td>
+        <td style="color:var(--text2)">${a.doctor}</td>
+        <td><span class="badge ${a.status==='Completed'?'badge-green':a.status==='Cancelled'?'badge-red':'badge-gray'}">${a.status}</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ── Modals ────────────────────────────────────────────────────────────────────
+function openAddPatient() {
+  editMode = false;
+  document.getElementById('patient-modal-title').textContent = 'Add New Patient';
+  ['fname','lname','dob','contact','address','conditions','meds','notes'].forEach(f => document.getElementById('f-'+f).value = '');
+  document.getElementById('f-sex').value = 'Female';
+  document.getElementById('f-blood').value = 'A+';
+  document.getElementById('f-risk').value = 'Low';
+  document.getElementById('f-height').value = '';
+  document.getElementById('f-weight').value = '';
+  document.getElementById('f-bp').value = '';
+  document.getElementById('f-sugar').value = '';
+  document.getElementById('edit-patient-id').value = '';
+  document.getElementById('patient-modal').classList.add('open');
+}
+
+function openEditPatient() {
+  const p = patients.find(x => x.id === currentPatientId);
+  if (!p) return;
+  editMode = true;
+  document.getElementById('patient-modal-title').textContent = 'Edit Patient Record';
+  document.getElementById('edit-patient-id').value = p.id;
+  document.getElementById('f-fname').value = p.fname;
+  document.getElementById('f-lname').value = p.lname;
+  document.getElementById('f-dob').value = p.dob;
+  document.getElementById('f-sex').value = p.sex;
+  document.getElementById('f-blood').value = p.blood;
+  document.getElementById('f-contact').value = p.contact;
+  document.getElementById('f-address').value = p.address;
+  document.getElementById('f-height').value = p.height;
+  document.getElementById('f-weight').value = p.weight;
+  document.getElementById('f-bp').value = p.bp;
+  document.getElementById('f-sugar').value = p.sugar;
+  document.getElementById('f-conditions').value = p.conditions.join(', ');
+  document.getElementById('f-meds').value = p.meds.join(', ');
+  document.getElementById('f-risk').value = p.risk;
+  document.getElementById('f-notes').value = p.notes;
+  document.getElementById('patient-modal').classList.add('open');
+}
+
+function savePatient() {
+  const fname = document.getElementById('f-fname').value.trim();
+  const lname = document.getElementById('f-lname').value.trim();
+  if (!fname || !lname) { alert('Please enter first and last name.'); return; }
+  const conditions = document.getElementById('f-conditions').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const meds = document.getElementById('f-meds').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const data = {
+    fname, lname,
+    dob: document.getElementById('f-dob').value || '1990-01-01',
+    sex: document.getElementById('f-sex').value,
+    blood: document.getElementById('f-blood').value,
+    contact: document.getElementById('f-contact').value.trim(),
+    address: document.getElementById('f-address').value.trim(),
+    height: parseInt(document.getElementById('f-height').value) || 170,
+    weight: parseInt(document.getElementById('f-weight').value) || 70,
+    bp: document.getElementById('f-bp').value.trim() || '120/80',
+    sugar: parseInt(document.getElementById('f-sugar').value) || 90,
+    conditions, meds,
+    risk: document.getElementById('f-risk').value,
+    notes: document.getElementById('f-notes').value.trim(),
+    lastVisit: new Date().toISOString().split('T')[0],
+    nextReview: '',
+  };
+  if (editMode) {
+    const idx = patients.findIndex(x => x.id === document.getElementById('edit-patient-id').value);
+    if (idx > -1) { patients[idx] = { ...patients[idx], ...data }; currentPatientId = patients[idx].id; }
+  } else {
+    data.id = nextId('P', patients);
+    patients.push(data);
+  }
+  closeModal('patient-modal');
+  if (editMode) viewPatient(currentPatientId);
+  else renderPatientTable();
+}
+
+function deleteCurrentPatient() {
+  const p = patients.find(x => x.id === currentPatientId);
+  if (!p) return;
+  if (!confirm(`Delete ${p.fname} ${p.lname}? This cannot be undone.`)) return;
+  patients = patients.filter(x => x.id !== currentPatientId);
+  showPage('patients');
+}
+
+function openAddAppt() {
+  const sel = document.getElementById('a-patient');
+  sel.innerHTML = patients.map(p => `<option value="${p.id}">${p.fname} ${p.lname}</option>`).join('');
+  document.getElementById('a-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('a-time').value = '09:00';
+  document.getElementById('a-status').value = 'Scheduled';
+  document.getElementById('appt-modal').classList.add('open');
+}
+
+function saveAppt() {
+  appointments.push({
+    id: nextId('A', appointments),
+    patientId: document.getElementById('a-patient').value,
+    date: document.getElementById('a-date').value,
+    time: document.getElementById('a-time').value,
+    type: document.getElementById('a-type').value,
+    doctor: document.getElementById('a-doctor').value,
+    status: document.getElementById('a-status').value,
+  });
+  closeModal('appt-modal');
+  renderAppts();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeModal(o.id); }));
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderDashboard();
+</script>
+</body>
+</html>

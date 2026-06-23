@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Management Dashboard</title>
+
+<!-- ✅ FIXED CHART SCRIPT -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+body { margin:0; font-family:Arial; background:#f4f6f8; }
+
+.header {
+  background:#2c3e50;
+  color:white;
+  padding:12px;
+  text-align:center;
+  font-size:20px;
+}
+
+.container { display:flex; height:calc(100vh - 50px); }
+
+.sidebar {
+  width:220px;
+  background:#1f4e79;
+  color:white;
+  padding:15px;
+}
+
+.content {
+  flex:1;
+  padding:15px;
+  overflow:auto;
+}
+
+select { width:100%; margin:8px 0; }
+
+button {
+  width:100%;
+  padding:8px;
+  background:#1f4e79;
+  color:white;
+}
+
+.table-container {
+  background:white;
+  padding:10px;
+  overflow:auto;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+}
+
+th, td {
+  border:1px solid #ccc;
+  padding:6px;
+}
+
+.chart-box {
+  margin-top:15px;
+  background:white;
+  padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">Management Dashboard</div>
+
+<div class="container">
+
+<!-- FILTER -->
+<div class="sidebar">
+
+<h3>REPORTS</h3>
+
+<input type="file" id="fileInput">
+
+<b>Category</b>
+<select id="categoryFilter" multiple size="6"></select>
+
+<b>Release</b>
+<select id="releaseFilter" multiple size="4">
+<option>V26Q2</option>
+<option>V26Q1</option>
+<option>V25Q4</option>
+<option>V25Q3</option>
+</select>
+
+<button onclick="applyFilters()">Apply</button>
+
+<br><br>
+
+<b>Chart Type</b><br>
+<label><input type="radio" name="chartType" value="bar" checked> Bar</label><br>
+<label><input type="radio" name="chartType" value="pie"> Pie</label><br>
+<label><input type="radio" name="chartType" value="line"> Line</label><br>
+
+<button onclick="generateChart()">Generate Chart</button>
+
+</div>
+
+<!-- RIGHT -->
+<div class="content">
+
+<div class="table-container">
+<table id="table"></table>
+</div>
+
+<div class="chart-box">
+<canvas id="chartCanvas"></canvas>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let data = [];
+let filteredData = [];
+let chartInstance;
+
+const releases = ["V26Q2","V26Q1","V25Q4","V25Q3"];
+
+// ================= FILE =================
+fileInput.onchange = e => {
+
+let reader = new FileReader();
+
+reader.onload = evt => {
+let wb = XLSX.read(evt.target.result, {type:'binary'});
+let sheet = wb.Sheets[wb.SheetNames[0]];
+
+data = XLSX.utils.sheet_to_json(sheet);
+
+populateCategory();
+applyFilters();
+};
+
+reader.readAsBinaryString(e.target.files[0]);
+
+};
+
+// ================= CATEGORY =================
+function populateCategory() {
+
+categoryFilter.innerHTML = "";
+
+[...new Set(data.map(r => r["Category of Work(Features)"]))].forEach(v => {
+if (v && v !== "Total Features") {
+let opt = document.createElement("option");
+opt.value = v;
+opt.text = v;
+categoryFilter.appendChild(opt);
+}
+});
+}
+
+// ================= FILTER =================
+function applyFilters() {
+
+let cats = [...categoryFilter.selectedOptions].map(o => o.value);
+let rels = [...releaseFilter.selectedOptions].map(o => o.value);
+
+if (rels.length === 0) rels = releases;
+
+filteredData = data.filter(row => {
+
+let c = cats.length === 0 || cats.includes(row["Category of Work(Features)"]);
+let r = rels.some(rel => Number(row[rel] || 0) > 0);
+
+return c && r;
+});
+
+renderTable(rels);
+}
+
+// ================= TABLE =================
+function renderTable(selectedReleases) {
+
+let html = "<thead><tr><th>Category</th>";
+
+selectedReleases.forEach(r => html += `<th>${r}</th>`);
+
+html += "</tr></thead><tbody>";
+
+filteredData.forEach(row => {
+html += "<tr>";
+html += `<td>${row["Category of Work(Features)"]}</td>`;
+
+selectedReleases.forEach(r => {
+html += `<td>${row[r] || 0}</td>`;
+});
+
+html += "</tr>";
+});
+
+html += "</tbody>";
+
+table.innerHTML = html;
+}
+
+// ✅ ================= CHART =================
+function generateChart() {
+
+if (chartInstance) chartInstance.destroy();
+
+// ✅ selected chart type
+let type = document.querySelector('input[name="chartType"]:checked').value;
+
+// ✅ selected releases
+let rels = [...releaseFilter.selectedOptions].map(o => o.value);
+if (rels.length === 0) rels = releases;
+
+// ✅ labels (categories)
+let labels = filteredData.map(r => r["Category of Work(Features)"]);
+
+// ✅ datasets
+let datasets = rels.map(r => ({
+label: r,
+data: filteredData.map(row => Number(row[r] || 0)),
+backgroundColor: `hsl(${Math.random()*360},70%,60%)`,
+borderWidth: 1
+}));
+
+// ✅ render
+chartInstance = new Chart(document.getElementById("chartCanvas"), {
+type: type,
+data: { labels, datasets },
+options: { responsive: true }
+});
+}
+
+</script>
+
+</body>
+</html>

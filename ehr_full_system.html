@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediChart EHR — Full System</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Fraunces:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0b0d12; --surface:#12151c; --surface2:#191d27; --surface3:#202535;
+  --border:#262b3a; --border2:#333a4e;
+  --green:#34d399; --green-dim:rgba(52,211,153,0.1); --green-glow:rgba(52,211,153,0.2);
+  --red:#f87171; --red-dim:rgba(248,113,113,0.1);
+  --amber:#fbbf24; --amber-dim:rgba(251,191,36,0.1);
+  --blue:#60a5fa; --blue-dim:rgba(96,165,250,0.1);
+  --violet:#a78bfa; --violet-dim:rgba(167,139,250,0.1);
+  --cyan:#22d3ee; --cyan-dim:rgba(34,211,238,0.1);
+  --pink:#f472b6; --pink-dim:rgba(244,114,182,0.1);
+  --orange:#fb923c; --orange-dim:rgba(251,146,60,0.1);
+  --text:#edf0f7; --text2:#8892a4; --text3:#4e5668;
+  --r:12px; --r-sm:7px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:13px}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:230px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.logo-wrap{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.logo-inner{display:flex;align-items:center;gap:9px}
+.logo-icon{width:32px;height:32px;background:var(--green);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:17px;height:17px;color:#000}
+.logo-name{font-family:'Fraunces',serif;font-size:19px;color:var(--text);letter-spacing:-.3px}
+.logo-sub{font-size:9px;color:var(--text3);letter-spacing:1.3px;text-transform:uppercase;margin-top:2px}
+.nav{padding:12px 8px;flex:1;overflow-y:auto}
+.nav-sec{font-size:9px;color:var(--text3);letter-spacing:1.1px;text-transform:uppercase;padding:10px 8px 4px;margin-top:4px}
+.ni{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:var(--r-sm);cursor:pointer;color:var(--text2);font-size:12px;font-weight:400;transition:all .15s;margin-bottom:1px;position:relative}
+.ni:hover{background:var(--surface2);color:var(--text)}
+.ni.active{background:var(--green-dim);color:var(--green)}
+.ni svg{width:14px;height:14px;flex-shrink:0}
+.ni .nb{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:9px;min-width:16px;text-align:center}
+.ni .nb.green{background:var(--green);color:#000}
+.sidebar-foot{padding:12px 14px;border-top:1px solid var(--border)}
+.av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--blue));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 22px;height:54px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.tb-title{font-family:'Fraunces',serif;font-size:17px;color:var(--text)}
+.tb-actions{display:flex;align-items:center;gap:8px}
+
+/* BUTTONS */
+.btn{padding:6px 13px;border-radius:var(--r-sm);border:none;cursor:pointer;font-family:'Sora',sans-serif;font-size:11px;font-weight:500;transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.btn-primary{background:var(--green);color:#000;font-weight:700}
+.btn-primary:hover{background:#5eebb0}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+.btn-ai{background:var(--violet-dim);color:var(--violet);border:1px solid rgba(167,139,250,.25)}
+.btn-ai:hover{background:rgba(167,139,250,.18)}
+.btn-sms{background:var(--green-dim);color:var(--green);border:1px solid rgba(52,211,153,.25)}
+.btn-sms:hover{background:rgba(52,211,153,.18)}
+.btn-mail{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(96,165,250,.25)}
+.btn-mail:hover{background:rgba(96,165,250,.18)}
+.btn-agency{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,.25)}
+.btn-agency:hover{background:rgba(248,113,113,.18)}
+.btn-sdoh{background:var(--orange-dim);color:var(--orange);border:1px solid rgba(251,146,60,.25)}
+.btn-sdoh:hover{background:rgba(251,146,60,.18)}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.4s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.4)}}
+
+/* MAIN CONTENT */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.content{padding:18px 22px;flex:1}
+.page{display:none}
+.page.active{display:block;animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* PANELS */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.ph{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ph h2{font-size:12px;font-weight:600;color:var(--text)}
+.pb{padding:16px}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.sc-label{font-size:9px;text-transform:uppercase;letter-spacing:.9px;color:var(--text3);margin-bottom:7px}
+.sc-val{font-family:'Fraunces',serif;font-size:26px;color:var(--text);line-height:1}
+.sc-sub{font-size:9px;color:var(--text3);margin-top:4px}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:9px;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);font-weight:500}
+td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.cl:hover td{background:var(--surface2);cursor:pointer}
+.pn{font-weight:500;color:var(--text);font-size:12px}
+.pid{font-size:9px;color:var(--text3);margin-top:2px}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;font-size:9px;font-weight:600}
+.bg{background:var(--green-dim);color:var(--green)}
+.br{background:var(--red-dim);color:var(--red)}
+.ba{background:var(--amber-dim);color:var(--amber)}
+.bb{background:var(--blue-dim);color:var(--blue)}
+.bv{background:var(--violet-dim);color:var(--violet)}
+.bc{background:var(--cyan-dim);color:var(--cyan)}
+.bo{background:var(--orange-dim);color:var(--orange)}
+.bgr{background:var(--surface3);color:var(--text2)}
+
+/* COMMS LOG */
+.comm-item{border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:8px}
+.comm-item.sent{border-left:3px solid var(--green)}
+.comm-item.pending{border-left:3px solid var(--amber)}
+.comm-item.failed{border-left:3px solid var(--red)}
+.comm-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.comm-type{font-size:10px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px}
+.comm-time{font-size:9px;color:var(--text3)}
+.comm-patient{font-size:11px;color:var(--text2);margin-bottom:4px}
+.comm-body{font-size:11px;color:var(--text3);line-height:1.5}
+
+/* SDOH CARD */
+.sdoh-card{border:1px solid var(--border);border-radius:var(--r-sm);padding:14px 16px;margin-bottom:10px;transition:border-color .2s}
+.sdoh-card:hover{border-color:var(--border2)}
+.sdoh-card.active-org{border-left:3px solid var(--orange)}
+.sdoh-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.sdoh-meta{font-size:11px;color:var(--text2);margin-bottom:8px;line-height:1.5}
+.sdoh-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+
+/* AGENCY CARD */
+.agency-card{border:1px solid var(--border);border-radius:var(--r-sm);padding:14px 16px;margin-bottom:10px;transition:border-color .2s}
+.agency-card:hover{border-color:var(--border2)}
+.agency-card.notified{border-left:3px solid var(--red)}
+.agency-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.agency-meta{font-size:11px;color:var(--text2);margin-bottom:8px;line-height:1.5}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);width:580px;max-height:88vh;overflow-y:auto;box-shadow:0 30px 90px rgba(0,0,0,.6);transform:translateY(10px);transition:transform .2s}
+.overlay.open .modal{transform:translateY(0)}
+.mh{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.mh h2{font-family:'Fraunces',serif;font-size:16px;color:var(--text)}
+.mb{padding:20px}
+.mf{padding:12px 20px;border-bottom:0;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.fg{margin-bottom:13px}
+.fl{display:block;font-size:9px;font-weight:700;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.6px}
+.fi{width:100%;padding:8px 10px;border:1px solid var(--border2);border-radius:var(--r-sm);font-family:'Sora',sans-serif;font-size:12px;color:var(--text);background:var(--surface2);outline:none}
+.fi:focus{border-color:var(--green)}
+.fs{width:100%;padding:8px 10px;border:1px solid var(--border2);border-radius:var(--r-sm);font-family:'Sora',sans-serif;font-size:12px;color:var(--text);background:var(--surface2);outline:none;cursor:pointer}
+.fs:focus{border-color:var(--green)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+textarea.fi{resize:vertical}
+
+/* AI messages */
+.ai-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.ai-hdr{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:var(--violet);flex-shrink:0}
+.ai-dot.on{animation:pulse 1s infinite}
+.ai-msgs{padding:14px;max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.amsg{display:flex;gap:8px;align-items:flex-start}
+.aico{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;margin-top:1px}
+.aico.ag{background:var(--violet-dim);color:var(--violet)}
+.aico.us{background:var(--green-dim);color:var(--green)}
+.abub{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:11px;line-height:1.65;color:var(--text2);max-width:calc(100% - 32px)}
+.abub.ag{border-color:rgba(167,139,250,.2);background:rgba(167,139,150,.05)}
+.abub.us{border-color:rgba(52,211,153,.2);background:rgba(52,211,153,.05);color:var(--text)}
+.ai-inp-row{padding:10px 14px;border-top:1px solid var(--border);display:flex;gap:7px}
+.ai-inp{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:7px 11px;font-family:'Sora',sans-serif;font-size:12px;color:var(--text);outline:none}
+.ai-inp:focus{border-color:var(--violet)}
+
+/* Detail */
+.det-grid{display:grid;grid-template-columns:270px 1fr;gap:16px}
+.ir{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--border);font-size:11px}
+.ir:last-child{border-bottom:none}
+.il{color:var(--text3)}
+.iv{color:var(--text);font-weight:500;text-align:right;max-width:170px;word-break:break-word}
+.vg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.vc{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px}
+.vl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+.vv{font-family:'Fraunces',serif;font-size:19px;color:var(--text)}
+.vu{font-size:9px;color:var(--text3)}
+.vs{font-size:9px;margin-top:2px}
+.tabs{display:flex;border-bottom:1px solid var(--border)}
+.tab{padding:9px 14px;cursor:pointer;font-size:11px;font-weight:500;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--green);border-bottom-color:var(--green)}
+.di{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid var(--border)}
+.di:last-child{border-bottom:none}
+.dc{font-size:9px;font-weight:700;color:var(--text3);background:var(--surface3);padding:2px 5px;border-radius:3px;white-space:nowrap}
+.dn{font-size:12px;font-weight:500;color:var(--text)}
+.dd{font-size:10px;color:var(--text3);margin-top:2px}
+
+.back-btn{display:inline-flex;align-items:center;gap:5px;color:var(--text3);font-size:11px;cursor:pointer;margin-bottom:13px}
+.back-btn:hover{color:var(--text)}
+.empty{text-align:center;padding:36px 20px;color:var(--text3);font-size:12px}
+
+/* Toast */
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:11px 15px;font-size:12px;color:var(--text);box-shadow:0 8px 30px rgba(0,0,0,.4);display:flex;align-items:center;gap:9px;animation:slideIn .25s ease;min-width:280px}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+.toast.info{border-left:3px solid var(--blue)}
+.toast.warning{border-left:3px solid var(--amber)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* Notification preview box */
+.notif-preview{background:var(--surface3);border:1px solid var(--border2);border-radius:var(--r-sm);padding:12px 14px;font-size:11px;color:var(--text2);line-height:1.65;margin-top:10px;white-space:pre-wrap}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-inner">
+      <div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+      <div><div class="logo-name">MediChart</div><div class="logo-sub">Full EHR System</div></div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-sec">Overview</div>
+    <div class="ni active" onclick="showPage('dashboard')" id="nav-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</div>
+    <div class="ni" onclick="showPage('patients')" id="nav-patients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Patients</div>
+    <div class="nav-sec">AI Features</div>
+    <div class="ni" onclick="showPage('alerts')" id="nav-alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>AI Alerts<span class="nb" id="alert-nav-badge">0</span></div>
+    <div class="ni" onclick="showPage('agent')" id="nav-agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>AI Agent</div>
+    <div class="nav-sec">Communications</div>
+    <div class="ni" onclick="showPage('comms')" id="nav-comms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.36 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.27 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.78a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>SMS &amp; Email Log<span class="nb green" id="comms-nav-badge">0</span></div>
+    <div class="ni" onclick="showPage('agencies')" id="nav-agencies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Health Agencies<span class="nb" id="agency-nav-badge">0</span></div>
+    <div class="ni" onclick="showPage('sdoh')" id="nav-sdoh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>SDOH Support<span class="nb" id="sdoh-nav-badge">0</span></div>
+    <div class="nav-sec">Clinical</div>
+    <div class="ni" onclick="showPage('chronic')" id="nav-chronic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Chronic Registry</div>
+    <div class="ni" onclick="showPage('appointments')" id="nav-appointments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Appointments</div>
+  </nav>
+  <div class="sidebar-foot">
+    <div style="display:flex;align-items:center;gap:9px">
+      <div class="av">DR</div>
+      <div><div style="font-size:12px;color:var(--text);font-weight:500">Dr. Reena Shah</div><div style="font-size:9px;color:var(--text3)">General Physician</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- ═══ DASHBOARD ═══ -->
+<div class="page active" id="page-dashboard">
+  <div class="topbar">
+    <span class="tb-title">Dashboard</span>
+    <div class="tb-actions">
+      <button class="btn btn-ai" onclick="runBatchAnalysis()"><div class="pulse-dot"></div>AI Analyse All</button>
+      <button class="btn btn-agency" onclick="notifyAllAgencies()"><div class="pulse-dot"></div>Alert Agencies</button>
+      <button class="btn btn-sdoh" onclick="notifyAllSDOH()"><div class="pulse-dot"></div>Notify SDOH</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="stats-grid">
+      <div class="sc"><div class="sc-label">Patients</div><div class="sc-val" id="st-total">0</div><div class="sc-sub">Registered</div></div>
+      <div class="sc"><div class="sc-label">Chronic</div><div class="sc-val" id="st-chronic" style="color:var(--red)">0</div><div class="sc-sub">Flagged</div></div>
+      <div class="sc"><div class="sc-label">AI Alerts</div><div class="sc-val" id="st-alerts" style="color:var(--amber)">0</div><div class="sc-sub">Active</div></div>
+      <div class="sc"><div class="sc-label">Comms Sent</div><div class="sc-val" id="st-comms" style="color:var(--green)">0</div><div class="sc-sub">Today</div></div>
+      <div class="sc"><div class="sc-label">Agencies Notified</div><div class="sc-val" id="st-agencies" style="color:var(--red)">0</div><div class="sc-sub">This session</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+      <div class="panel"><div class="ph"><h2>Recent Patients</h2><button class="btn btn-ghost" style="font-size:10px" onclick="showPage('patients')">All</button></div><div id="dash-patients"></div></div>
+      <div class="panel"><div class="ph"><h2>Active AI Alerts</h2><button class="btn btn-ghost" style="font-size:10px" onclick="showPage('alerts')">All</button></div><div id="dash-alerts" style="padding:10px 0"></div></div>
+      <div class="panel"><div class="ph"><h2>Comms Activity</h2><button class="btn btn-ghost" style="font-size:10px" onclick="showPage('comms')">All</button></div><div id="dash-comms" style="padding:10px 0"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PATIENTS ═══ -->
+<div class="page" id="page-patients">
+  <div class="topbar">
+    <span class="tb-title">Patients</span>
+    <div class="tb-actions">
+      <input type="text" placeholder="Search…" id="pat-search" oninput="renderPatTable()" style="padding:6px 11px;border:1px solid var(--border2);border-radius:var(--r-sm);background:var(--surface2);color:var(--text);font-family:'Sora',sans-serif;font-size:11px;outline:none;width:180px">
+      <button class="btn btn-primary" onclick="openAddPat()">+ Add Patient</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="panel"><div class="tw"><table><thead><tr><th>Patient</th><th>Age/Sex</th><th>Blood</th><th>Conditions</th><th>AI Risk</th><th>Actions</th></tr></thead><tbody id="pat-tbody"></tbody></table></div></div>
+  </div>
+</div>
+
+<!-- ═══ PATIENT DETAIL ═══ -->
+<div class="page" id="page-patient-detail">
+  <div class="topbar">
+    <span class="tb-title" id="det-name">Patient</span>
+    <div class="tb-actions">
+      <button class="btn btn-ai" onclick="analyseCurrentPat()"><div class="pulse-dot"></div>AI Analyse</button>
+      <button class="btn btn-sms" onclick="openSendSMS(currentPatId)">📱 SMS</button>
+      <button class="btn btn-mail" onclick="openSendEmail(currentPatId)">✉ Email</button>
+      <button class="btn btn-agency" onclick="openNotifyAgency(currentPatId)">🏥 Alert Agency</button>
+      <button class="btn btn-sdoh" onclick="openNotifySDOH(currentPatId)">🤝 SDOH Referral</button>
+      <button class="btn btn-ghost" onclick="openEditPat()">Edit</button>
+      <button class="btn btn-danger" onclick="deleteCurrentPat()">Delete</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="back-btn" onclick="showPage('patients')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>Back to Patients</div>
+    <div class="det-grid">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="panel"><div class="ph"><h2>Patient Info</h2></div><div class="pb" id="det-info"></div></div>
+        <div class="panel"><div class="ph"><h2>Vitals</h2></div><div class="pb" id="det-vitals"></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="panel"><div class="tabs" id="det-tabs"><div class="tab active" onclick="switchTab('diagnoses')">Diagnoses</div><div class="tab" onclick="switchTab('medications')">Medications</div><div class="tab" onclick="switchTab('notes')">Notes</div><div class="tab" onclick="switchTab('history')">History</div></div><div class="pb" id="det-tab"></div></div>
+        <div class="ai-box" id="ai-det-box"><div class="ai-hdr"><div class="ai-dot" id="ai-det-dot"></div><span style="font-size:12px;font-weight:600;color:var(--text);flex:1">AI Clinical Analysis</span><button class="btn btn-ai" style="font-size:10px;padding:4px 9px" onclick="analyseCurrentPat()"><div class="pulse-dot"></div>Analyse</button></div><div class="ai-msgs" id="ai-det-msgs"><div style="text-align:center;padding:20px;color:var(--text3);font-size:11px">Click Analyse to run AI on this patient.</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ AI ALERTS ═══ -->
+<div class="page" id="page-alerts">
+  <div class="topbar"><span class="tb-title">AI Alerts</span><div class="tb-actions"><button class="btn btn-ai" onclick="runBatchAnalysis()"><div class="pulse-dot"></div>Re-analyse All</button><button class="btn btn-sms" onclick="bulkNotifyHighRisk('sms')">📱 SMS All High-Risk</button><button class="btn btn-mail" onclick="bulkNotifyHighRisk('email')">✉ Email All High-Risk</button></div></div>
+  <div class="content"><div id="alerts-loading" style="display:none;text-align:center;padding:40px;color:var(--text3)"><div class="pulse-dot" style="display:inline-block;margin-bottom:10px"></div><div style="font-size:12px">AI agent analysing all patients…</div></div><div id="alerts-container"></div></div>
+</div>
+
+<!-- ═══ AI AGENT ═══ -->
+<div class="page" id="page-agent">
+  <div class="topbar"><span class="tb-title">AI Agent Chat</span></div>
+  <div class="content" style="display:flex;flex-direction:column;height:calc(100vh - 54px)">
+    <div class="ai-box" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+      <div class="ai-hdr"><div class="ai-dot on"></div><span style="font-size:12px;font-weight:600;color:var(--text);flex:1">Medical AI — Full EHR access</span></div>
+      <div class="ai-msgs" id="agent-msgs" style="flex:1;max-height:none">
+        <div class="amsg"><div class="aico ag">AI</div><div class="abub ag">Hello Dr. Shah! I have full access to all patient records, alerts, communications log, and SDOH referrals. Ask me anything:<br><br>• <em>"Which patients need urgent SMS alerts right now?"</em><br>• <em>"Draft an email for Rajesh Patel about his CKD"</em><br>• <em>"Which SDOH risks are most common in my patients?"</em><br>• <em>"Summarise all high-risk patients for today's report"</em></div></div>
+      </div>
+      <div class="ai-inp-row"><input class="ai-inp" id="agent-inp" placeholder="Ask the AI agent…" onkeydown="if(event.key==='Enter')sendAgent()"><button class="btn btn-ai" onclick="sendAgent()"><div class="pulse-dot"></div>Send</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COMMS LOG ═══ -->
+<div class="page" id="page-comms">
+  <div class="topbar"><span class="tb-title">SMS &amp; Email Log</span><div class="tb-actions"><button class="btn btn-sms" onclick="openSendSMS(null)">📱 New SMS</button><button class="btn btn-mail" onclick="openSendEmail(null)">✉ New Email</button></div></div>
+  <div class="content">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div><div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">SMS Messages</div><div id="sms-log"></div></div>
+      <div><div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Emails</div><div id="email-log"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ AGENCIES ═══ -->
+<div class="page" id="page-agencies">
+  <div class="topbar"><span class="tb-title">Public Health Agencies</span><div class="tb-actions"><button class="btn btn-agency" onclick="notifyAllAgencies()"><div class="pulse-dot"></div>Alert All Critical Agencies</button></div></div>
+  <div class="content">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Registered Agencies</div>
+        <div id="agency-list"></div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Agency Notification Log</div>
+        <div id="agency-log"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SDOH ═══ -->
+<div class="page" id="page-sdoh">
+  <div class="topbar"><span class="tb-title">SDOH Support &amp; Community Orgs</span><div class="tb-actions"><button class="btn btn-sdoh" onclick="notifyAllSDOH()"><div class="pulse-dot"></div>Notify All SDOH Orgs</button></div></div>
+  <div class="content">
+    <div style="margin-bottom:14px;background:var(--orange-dim);border:1px solid rgba(251,146,60,.2);border-radius:var(--r-sm);padding:11px 14px;font-size:11px;color:var(--orange);line-height:1.6">
+      <strong>Social Determinants of Health (SDOH)</strong> — Food security, housing, transportation, income, and social support are key drivers of chronic disease risk. These community organisations provide direct support to patients.
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Community Organisations</div>
+        <div id="sdoh-list"></div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">SDOH Referral Log</div>
+        <div id="sdoh-log"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHRONIC ═══ -->
+<div class="page" id="page-chronic">
+  <div class="topbar"><span class="tb-title">Chronic Disease Registry</span></div>
+  <div class="content"><div class="panel"><div class="tw"><table><thead><tr><th>Patient</th><th>Age</th><th>Conditions</th><th>AI Risk</th><th>Last Visit</th><th>Next Review</th><th>Actions</th></tr></thead><tbody id="chronic-tbody"></tbody></table></div></div></div>
+</div>
+
+<!-- ═══ APPOINTMENTS ═══ -->
+<div class="page" id="page-appointments">
+  <div class="topbar"><span class="tb-title">Appointments</span><div class="tb-actions"><button class="btn btn-primary" onclick="openAddAppt()">+ Schedule</button></div></div>
+  <div class="content"><div class="panel"><div class="tw"><table><thead><tr><th>Patient</th><th>Date &amp; Time</th><th>Type</th><th>Doctor</th><th>Status</th></tr></thead><tbody id="appt-tbody"></tbody></table></div></div></div>
+</div>
+
+</div><!-- end main -->
+</div><!-- end app -->
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- ─── MODALS ─── -->
+<!-- Patient Modal -->
+<div class="overlay" id="pat-modal">
+  <div class="modal">
+    <div class="mh"><h2 id="pm-title">Add Patient</h2><button class="btn btn-ghost" onclick="closeM('pat-modal')">✕</button></div>
+    <div class="mb">
+      <input type="hidden" id="ep-id">
+      <div class="fr"><div class="fg"><label class="fl">First Name</label><input class="fi" id="f-fn" placeholder="Priya"></div><div class="fg"><label class="fl">Last Name</label><input class="fi" id="f-ln" placeholder="Sharma"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Date of Birth</label><input class="fi" type="date" id="f-dob"></div><div class="fg"><label class="fl">Sex</label><select class="fs" id="f-sex"><option>Female</option><option>Male</option><option>Other</option></select></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Blood Type</label><select class="fs" id="f-bl"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div class="fg"><label class="fl">Contact</label><input class="fi" id="f-ct" placeholder="+91 98765 43210"></div></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" type="email" id="f-em" placeholder="patient@email.com"></div>
+      <div class="fg"><label class="fl">Address</label><input class="fi" id="f-ad"></div>
+      <div class="fr"><div class="fg"><label class="fl">Height (cm)</label><input class="fi" type="number" id="f-ht"></div><div class="fg"><label class="fl">Weight (kg)</label><input class="fi" type="number" id="f-wt"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Blood Pressure</label><input class="fi" id="f-bp" placeholder="120/80"></div><div class="fg"><label class="fl">Blood Sugar (mg/dL)</label><input class="fi" type="number" id="f-bs"></div></div>
+      <div class="fg"><label class="fl">Chronic Conditions (comma separated)</label><input class="fi" id="f-cn" placeholder="Type 2 Diabetes, Hypertension"></div>
+      <div class="fg"><label class="fl">Medications (comma separated)</label><input class="fi" id="f-md" placeholder="Metformin 500mg"></div>
+      <div class="fg"><label class="fl">SDOH Risk Factors (comma separated)</label><input class="fi" id="f-sdoh" placeholder="Food insecurity, Housing instability"></div>
+      <div class="fg"><label class="fl">Risk Level</label><select class="fs" id="f-rk"><option>Low</option><option>Medium</option><option>High</option></select></div>
+      <div class="fg"><label class="fl">Clinical Notes</label><textarea class="fi" id="f-nt" rows="3"></textarea></div>
+    </div>
+    <div class="mf"><button class="btn btn-ghost" onclick="closeM('pat-modal')">Cancel</button><button class="btn btn-primary" onclick="savePat()">Save</button></div>
+  </div>
+</div>
+
+<!-- SMS Modal -->
+<div class="overlay" id="sms-modal">
+  <div class="modal">
+    <div class="mh"><h2>📱 Send SMS Alert</h2><button class="btn btn-ghost" onclick="closeM('sms-modal')">✕</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">Patient</label><select class="fs" id="sms-pat"></select></div>
+      <div class="fg"><label class="fl">To Number</label><input class="fi" id="sms-to" placeholder="+91 98765 43210" readonly style="opacity:.7"></div>
+      <div class="fg"><label class="fl">Message Type</label><select class="fs" id="sms-type" onchange="updateSMSPreview()"><option>High-Risk Alert</option><option>Appointment Reminder</option><option>Medication Reminder</option><option>Lab Result Ready</option><option>Custom Message</option></select></div>
+      <div class="fg"><label class="fl">Message Preview</label><div class="notif-preview" id="sms-preview"></div></div>
+      <div class="fg" id="sms-custom-wrap" style="display:none"><label class="fl">Custom Message</label><textarea class="fi" id="sms-custom" rows="3" placeholder="Type your message…" oninput="updateSMSPreview()"></textarea></div>
+      <div style="font-size:10px;color:var(--text3);margin-top:10px">Note: In production, connect Twilio / MSG91 API to send real SMS. This system logs and simulates the send.</div>
+    </div>
+    <div class="mf"><button class="btn btn-ghost" onclick="closeM('sms-modal')">Cancel</button><button class="btn btn-sms" onclick="sendSMS()">📱 Send SMS</button></div>
+  </div>
+</div>
+
+<!-- Email Modal -->
+<div class="overlay" id="email-modal">
+  <div class="modal">
+    <div class="mh"><h2>✉ Send Email</h2><button class="btn btn-ghost" onclick="closeM('email-modal')">✕</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">Patient</label><select class="fs" id="email-pat" onchange="fillEmailFields()"></select></div>
+      <div class="fg"><label class="fl">To Email</label><input class="fi" id="email-to" placeholder="patient@email.com"></div>
+      <div class="fg"><label class="fl">Email Type</label><select class="fs" id="email-type" onchange="updateEmailPreview()"><option>High-Risk Health Alert</option><option>Appointment Confirmation</option><option>Chronic Disease Management Plan</option><option>SDOH Resource Guide</option><option>Lab Results Summary</option><option>Custom</option></select></div>
+      <div class="fg"><label class="fl">Subject</label><input class="fi" id="email-subj"></div>
+      <div class="fg"><label class="fl">Email Body Preview</label><div class="notif-preview" id="email-preview" style="max-height:180px;overflow-y:auto"></div></div>
+      <div style="font-size:10px;color:var(--text3);margin-top:10px">Note: Connect SendGrid / AWS SES in production. This system logs and simulates sends with AI-generated content.</div>
+    </div>
+    <div class="mf"><button class="btn btn-ghost" onclick="closeM('email-modal')">Cancel</button><button class="btn btn-ai" onclick="aiDraftEmail()"><div class="pulse-dot"></div>AI Draft</button><button class="btn btn-mail" onclick="sendEmail()">✉ Send Email</button></div>
+  </div>
+</div>
+
+<!-- Agency Modal -->
+<div class="overlay" id="agency-modal">
+  <div class="modal">
+    <div class="mh"><h2>🏥 Alert Public Health Agency</h2><button class="btn btn-ghost" onclick="closeM('agency-modal')">✕</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">Patient (optional)</label><select class="fs" id="ag-pat"><option value="">— General Alert —</option></select></div>
+      <div class="fg"><label class="fl">Select Agency</label><select class="fs" id="ag-agency"></select></div>
+      <div class="fg"><label class="fl">Alert Type</label><select class="fs" id="ag-type" onchange="updateAgencyPreview()"><option>High-Risk Patient Notification</option><option>Communicable Disease Concern</option><option>Cluster of Chronic Disease Cases</option><option>Emergency Referral</option><option>Custom Report</option></select></div>
+      <div class="fg"><label class="fl">Alert Preview</label><div class="notif-preview" id="ag-preview"></div></div>
+      <div style="font-size:10px;color:var(--text3);margin-top:10px">Note: In production, connect to HMIS / IHIP / state health portal APIs. This system logs and simulates notifications.</div>
+    </div>
+    <div class="mf"><button class="btn btn-ghost" onclick="closeM('agency-modal')">Cancel</button><button class="btn btn-agency" onclick="sendAgencyAlert()">🏥 Send Alert</button></div>
+  </div>
+</div>
+
+<!-- SDOH Modal -->
+<div class="overlay" id="sdoh-modal">
+  <div class="modal">
+    <div class="mh"><h2>🤝 SDOH Referral &amp; Community Notification</h2><button class="btn btn-ghost" onclick="closeM('sdoh-modal')">✕</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">Patient</label><select class="fs" id="sdoh-pat" onchange="updateSDOHPreview()"></select></div>
+      <div class="fg"><label class="fl">Select Organisation</label><select class="fs" id="sdoh-org" onchange="updateSDOHPreview()"></select></div>
+      <div class="fg"><label class="fl">Support Type Needed</label><select class="fs" id="sdoh-need" onchange="updateSDOHPreview()"><option>Food &amp; Nutrition Support</option><option>Housing Assistance</option><option>Transportation to Medical</option><option>Financial Aid / Insurance</option><option>Mental Health Support</option><option>Medication Affordability</option><option>Care Coordination</option><option>Community Health Worker</option></select></div>
+      <div class="fg"><label class="fl">Referral Preview</label><div class="notif-preview" id="sdoh-preview"></div></div>
+      <div style="font-size:10px;color:var(--text3);margin-top:10px">Referrals are logged and tracked. In production, connect to local SDOH network APIs or FHIR Social Care profiles.</div>
+    </div>
+    <div class="mf"><button class="btn btn-ghost" onclick="closeM('sdoh-modal')">Cancel</button><button class="btn btn-sdoh" onclick="sendSDOHReferral()">🤝 Send Referral</button></div>
+  </div>
+</div>
+
+<!-- Appointment Modal -->
+<div class="overlay" id="appt-modal">
+  <div class="modal">
+    <div class="mh"><h2>Schedule Appointment</h2><button class="btn btn-ghost" onclick="closeM('appt-modal')">✕</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">Patient</label><select class="fs" id="a-pat"></select></div>
+      <div class="fr"><div class="fg"><label class="fl">Date</label><input class="fi" type="date" id="a-date"></div><div class="fg"><label class="fl">Time</label><input class="fi" type="time" id="a-time"></div></div>
+      <div class="fg"><label class="fl">Type</label><select class="fs" id="a-type"><option>General Checkup</option><option>Follow-up</option><option>Chronic Disease Review</option><option>Blood Test</option><option>Emergency</option></select></div>
+      <div class="fg"><label class="fl">Doctor</label><input class="fi" id="a-doc" value="Dr. Reena Shah"></div>
+      <div class="fg"><label class="fl">Status</label><select class="fs" id="a-status"><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select></div>
+    </div>
+    <div class="mf"><button class="btn btn-ghost" onclick="closeM('appt-modal')">Cancel</button><button class="btn btn-primary" onclick="saveAppt()">Schedule</button></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════
+let patients = [
+  {id:'P001',fname:'Priya',lname:'Sharma',dob:'1975-03-14',sex:'Female',blood:'B+',contact:'+91 98201 34567',email:'priya.sharma@gmail.com',address:'45 Linking Road, Mumbai',height:162,weight:72,bp:'138/88',sugar:210,conditions:['Type 2 Diabetes','Hypertension'],meds:['Metformin 500mg','Lisinopril 10mg'],sdoh:['Food insecurity','Low income'],risk:'High',notes:'Poor glycemic control. Referred to endocrinologist.',lastVisit:'2024-12-10',nextReview:'2025-01-15',aiAnalysis:null},
+  {id:'P002',fname:'Arjun',lname:'Mehta',dob:'1968-07-22',sex:'Male',blood:'O+',contact:'+91 97654 21098',email:'arjun.mehta@outlook.com',address:'12 Bandra West, Mumbai',height:175,weight:88,bp:'145/92',sugar:185,conditions:['Hypertension','Coronary Artery Disease'],meds:['Amlodipine 5mg','Aspirin 75mg','Atorvastatin 20mg'],sdoh:['Work stress','Sedentary lifestyle'],risk:'High',notes:'History of MI in 2021. Cardiac monitoring required.',lastVisit:'2024-12-08',nextReview:'2025-01-08',aiAnalysis:null},
+  {id:'P003',fname:'Sunita',lname:'Rao',dob:'1982-11-05',sex:'Female',blood:'A+',contact:'+91 99870 65432',email:'sunita.rao@yahoo.com',address:'7 Juhu, Mumbai',height:158,weight:64,bp:'118/76',sugar:88,conditions:[],meds:[],sdoh:[],risk:'Low',notes:'Annual checkup. All vitals normal.',lastVisit:'2024-11-20',nextReview:'2025-11-20',aiAnalysis:null},
+  {id:'P004',fname:'Rajesh',lname:'Patel',dob:'1960-01-30',sex:'Male',blood:'AB+',contact:'+91 98333 12345',email:'rajesh.patel@gmail.com',address:'88 Worli, Mumbai',height:168,weight:80,bp:'152/96',sugar:240,conditions:['Type 2 Diabetes','Hypertension','Chronic Kidney Disease'],meds:['Insulin Glargine','Metformin 1000mg','Telmisartan 40mg'],sdoh:['Housing instability','Limited health literacy','No family support'],risk:'High',notes:'CKD Stage 3. Nephrology consult ongoing.',lastVisit:'2024-12-12',nextReview:'2024-12-28',aiAnalysis:null},
+  {id:'P005',fname:'Meera',lname:'Nair',dob:'1990-06-18',sex:'Female',blood:'O-',contact:'+91 91234 56789',email:'meera.nair@gmail.com',address:'23 Andheri East, Mumbai',height:165,weight:58,bp:'110/70',sugar:92,conditions:['Asthma'],meds:['Salbutamol inhaler','Budesonide inhaler'],sdoh:['Air pollution exposure'],risk:'Medium',notes:'Seasonal exacerbations.',lastVisit:'2024-10-15',nextReview:'2025-04-15',aiAnalysis:null},
+  {id:'P006',fname:'Vikram',lname:'Singh',dob:'1955-09-09',sex:'Male',blood:'B-',contact:'+91 93210 98765',email:'vikram.singh@rediffmail.com',address:'5 Powai, Mumbai',height:172,weight:95,bp:'158/100',sugar:310,conditions:['Type 2 Diabetes','Hypertension','Obesity'],meds:['Glimepiride 2mg','Metformin 500mg','Amlodipine 10mg'],sdoh:['Food insecurity','Sedentary job','Social isolation'],risk:'High',notes:'BMI 32. Dietitian referral.',lastVisit:'2024-12-05',nextReview:'2025-01-05',aiAnalysis:null},
+  {id:'P007',fname:'Kavitha',lname:'Menon',dob:'1995-04-25',sex:'Female',blood:'A-',contact:'+91 87654 32109',email:'kavitha.menon@gmail.com',address:'34 Thane, Mumbai',height:160,weight:55,bp:'115/72',sugar:84,conditions:[],meds:[],sdoh:[],risk:'Low',notes:'Healthy. Vaccination updated.',lastVisit:'2024-09-10',nextReview:'2025-09-10',aiAnalysis:null},
+  {id:'P008',fname:'Suresh',lname:'Kumar',dob:'1972-12-03',sex:'Male',blood:'O+',contact:'+91 98765 43210',email:'suresh.kumar@gmail.com',address:'67 Dadar, Mumbai',height:170,weight:78,bp:'128/82',sugar:102,conditions:['COPD'],meds:['Tiotropium inhaler','Formoterol inhaler'],sdoh:['Ex-smoker','Occupational dust exposure'],risk:'Medium',notes:'Pulmonary function test due.',lastVisit:'2024-11-28',nextReview:'2025-02-28',aiAnalysis:null},
+];
+
+let appointments=[{id:'A001',patientId:'P001',date:'2025-01-15',time:'10:00',type:'Chronic Disease Review',doctor:'Dr. Reena Shah',status:'Scheduled'},{id:'A002',patientId:'P002',date:'2025-01-08',time:'11:30',type:'Follow-up',doctor:'Dr. Reena Shah',status:'Scheduled'},{id:'A003',patientId:'P004',date:'2024-12-28',time:'09:00',type:'Chronic Disease Review',doctor:'Dr. Reena Shah',status:'Scheduled'}];
+
+let aiAlerts=[];
+let commsLog=[];
+let agencyLog=[];
+let sdohLog=[];
+
+const agencies=[
+  {id:'AG1',name:'BMC Health Dept – Zone IV',type:'Municipal',contact:'+91 22 2488 4444',email:'bmc.health@mumbai.gov.in',address:'Byculla, Mumbai',speciality:'General Public Health'},
+  {id:'AG2',name:'Maharashtra Diabetes Control Programme',type:'State',contact:'+91 22 2200 1234',email:'mdcp@maharashtra.gov.in',address:'Mantralaya, Mumbai',speciality:'Diabetes & NCD Management'},
+  {id:'AG3',name:'National Urban Health Mission – Mumbai',type:'National',contact:'+91 11 2306 1111',email:'nuhm.mumbai@mohfw.gov.in',address:'District Office, Mumbai',speciality:'Urban Primary Health'},
+  {id:'AG4',name:'Mumbai Kidney Foundation',type:'NGO',contact:'+91 22 6688 9900',email:'care@mumbaikiney.org',address:'Sion, Mumbai',speciality:'Renal Disease Management'},
+  {id:'AG5',name:'iCall – TISS Mental Health',type:'NGO',contact:'+91 9152987821',email:'icall@tiss.edu',address:'Deonar, Mumbai',speciality:'Mental Health & SDOH'},
+];
+
+const sdohOrgs=[
+  {id:'SO1',name:'Aahar – Mumbai Food Bank',type:'Food Security',contact:'+91 98200 12345',email:'help@aahar.org',description:'Free and subsidised meal distribution across Mumbai. Supports 50,000+ families monthly.',tags:['Food','Nutrition','Daily Meals']},
+  {id:'SO2',name:'Apnalaya – Slum Development',type:'Housing',contact:'+91 22 2521 8383',email:'info@apnalaya.org',description:'Housing rights, sanitation, and community health programs for slum communities in Mumbai.',tags:['Housing','Sanitation','Community Health']},
+  {id:'SO3',name:'Mumbai Mobile Medical Units',type:'Transport & Access',contact:'+91 98765 11111',email:'mmu@mumbai.gov.in',description:'Free mobile health clinic and patient transport for elderly and disabled patients to reach hospitals.',tags:['Transport','Mobile Health','Elderly Care']},
+  {id:'SO4',name:'Pratham – Health Literacy',type:'Education',contact:'+91 22 6660 0100',email:'health@pratham.org',description:'Community health education, disease awareness, and health literacy programs across Maharashtra.',tags:['Education','Literacy','Awareness']},
+  {id:'SO5',name:'iHEAL Foundation',type:'Mental & Social Health',contact:'+91 98333 77777',email:'support@iheal.org',description:'Mental health support, social isolation counselling, and chronic disease coping programs.',tags:['Mental Health','Counselling','Social Support']},
+  {id:'SO6',name:'Jan Swasthya Sahyog',type:'Financial Aid',contact:'+91 7777 88888',email:'aid@jss.org.in',description:'Subsidised medicines, insurance enrollment support, and financial assistance for low-income patients.',tags:['Financial Aid','Medicines','Insurance']},
+];
+
+let currentPatId=null,currentTab='diagnoses',editMode=false,agentHistory=[];
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+const calcAge=d=>{const b=new Date(d),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a;};
+const riskBadge=r=>{if(r==='Critical')return'<span class="badge br">⚠ Critical</span>';if(r==='High')return'<span class="badge br">High</span>';if(r==='Medium')return'<span class="badge ba">Medium</span>';return'<span class="badge bg">Low</span>';};
+const aiRiskBadge=p=>p.aiAnalysis?riskBadge(p.aiAnalysis.riskLevel):'<span class="badge bgr">Pending</span>';
+const conds=c=>c&&c.length?c.map(x=>`<span class="badge bb" style="margin:2px">${x}</span>`).join(''):'<span class="badge bgr">None</span>';
+const bpStat=bp=>{const s=parseInt(bp);if(s>=140)return'<span style="color:var(--red)">High</span>';if(s>=120)return'<span style="color:var(--amber)">Elevated</span>';return'<span style="color:var(--green)">Normal</span>';};
+const sugarStat=s=>{if(s>=200)return'<span style="color:var(--red)">High</span>';if(s>=100)return'<span style="color:var(--amber)">Borderline</span>';return'<span style="color:var(--green)">Normal</span>';};
+const nextId=(pfx,arr)=>{const n=arr.map(x=>parseInt(x.id.replace(pfx,''))).filter(n=>!isNaN(n));return pfx+String((n.length?Math.max(...n):0)+1).padStart(3,'0');};
+const now=()=>new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+const today=()=>new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+function toast(msg,type='success'){
+  const w=document.getElementById('toast-wrap');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${type==='success'?'✓':type==='error'?'✕':type==='warning'?'⚠':'ℹ'}</span><span>${msg}</span>`;
+  w.appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+// ═══════════════════════════════════════════════════════
+// AI API
+// ═══════════════════════════════════════════════════════
+async function callClaude(system,userMsg,history=[]){
+  const msgs=[...history,{role:'user',content:userMsg}];
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system,messages:msgs})});
+  const d=await r.json();
+  return d.content?.map(b=>b.text||'').join('')||'';
+}
+
+function patSum(p){
+  const bmi=(p.weight/((p.height/100)**2)).toFixed(1);
+  return `Patient: ${p.fname} ${p.lname} (${p.id})\nAge: ${calcAge(p.dob)}, ${p.sex}\nBP: ${p.bp} mmHg, Sugar: ${p.sugar} mg/dL, BMI: ${bmi}\nConditions: ${p.conditions.join(', ')||'None'}\nMeds: ${p.meds.join(', ')||'None'}\nSDOH Risks: ${p.sdoh.join(', ')||'None'}\nRisk: ${p.risk}\nNotes: ${p.notes||'None'}\nContact: ${p.contact}, Email: ${p.email}`;
+}
+
+// ═══════════════════════════════════════════════════════
+// AI ANALYSIS
+// ═══════════════════════════════════════════════════════
+async function analysePatient(id){
+  const p=patients.find(x=>x.id===id);if(!p)return null;
+  const sys=`You are an expert clinical AI agent. Respond ONLY with valid JSON, no other text:\n{"riskLevel":"Low|Medium|High|Critical","riskScore":<0-100>,"primaryConcerns":["..."],"urgentAlerts":["..."],"recommendations":["..."],"sdohFlags":["..."],"summary":"2-3 sentences"}`;
+  try{
+    const raw=await callClaude(sys,`Analyse:\n${patSum(p)}`);
+    const res=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    p.aiAnalysis=res;
+    if(res.urgentAlerts?.length){res.urgentAlerts.forEach(a=>{if(!aiAlerts.find(x=>x.patId===id&&x.text===a))aiAlerts.push({id:'AL'+Date.now()+Math.random(),patId:id,patName:`${p.fname} ${p.lname}`,text:a,sev:res.riskLevel==='Critical'?'critical':res.riskLevel==='High'?'warning':'info',risk:res.riskLevel,time:now(),dismissed:false});});}
+    updateBadges();return res;
+  }catch(e){console.error(e);return null;}
+}
+
+async function runBatchAnalysis(){
+  document.getElementById('alerts-loading').style.display='block';
+  document.getElementById('alerts-container').innerHTML='';
+  aiAlerts=[];
+  for(const p of patients){await analysePatient(p.id);updateStats();}
+  document.getElementById('alerts-loading').style.display='none';
+  renderAlerts();updateStats();renderDashboard();
+  toast('AI analysis complete for all patients');
+}
+
+async function analyseCurrentPat(){
+  if(!currentPatId)return;
+  const dot=document.getElementById('ai-det-dot');
+  const msgs=document.getElementById('ai-det-msgs');
+  dot.classList.add('on');
+  msgs.innerHTML=`<div style="padding:12px;color:var(--text3);font-size:11px;display:flex;align-items:center;gap:8px"><div class="pulse-dot"></div>Analysing patient…</div>`;
+  const res=await analysePatient(currentPatId);
+  dot.classList.remove('on');
+  if(!res){msgs.innerHTML=`<div style="padding:12px;color:var(--red);font-size:11px">Analysis failed.</div>`;return;}
+  const p=patients.find(x=>x.id===currentPatId);
+  msgs.innerHTML=`<div class="amsg"><div class="aico ag">AI</div><div class="abub ag"><strong>Risk: ${res.riskLevel} (${res.riskScore}/100)</strong><br><br>${res.summary}<br><br>${res.urgentAlerts?.length?`<strong style="color:var(--red)">⚠ Urgent:</strong><br>${res.urgentAlerts.map(a=>`• ${a}`).join('<br>')}<br><br>`:''}${res.sdohFlags?.length?`<strong style="color:var(--orange)">SDOH Flags:</strong><br>${res.sdohFlags.map(s=>`• ${s}`).join('<br>')}<br><br>`:''}${res.recommendations?.length?`<strong style="color:var(--green)">Recommendations:</strong><br>${res.recommendations.map(r=>`• ${r}`).join('<br>')}`:''}</div></div>`;
+  renderPatTable();updateStats();
+}
+
+// ═══════════════════════════════════════════════════════
+// SMS
+// ═══════════════════════════════════════════════════════
+function openSendSMS(patId){
+  const sel=document.getElementById('sms-pat');
+  sel.innerHTML=patients.map(p=>`<option value="${p.id}">${p.fname} ${p.lname}</option>`).join('');
+  if(patId){sel.value=patId;}
+  fillSMSFields();
+  sel.onchange=fillSMSFields;
+  document.getElementById('sms-type').value='High-Risk Alert';
+  updateSMSPreview();
+  document.getElementById('sms-modal').classList.add('open');
+}
+function fillSMSFields(){
+  const p=patients.find(x=>x.id===document.getElementById('sms-pat').value);
+  if(p)document.getElementById('sms-to').value=p.contact;
+  updateSMSPreview();
+}
+function updateSMSPreview(){
+  const p=patients.find(x=>x.id===document.getElementById('sms-pat').value);
+  const type=document.getElementById('sms-type').value;
+  const custom=document.getElementById('sms-custom').value;
+  document.getElementById('sms-custom-wrap').style.display=type==='Custom Message'?'block':'none';
+  let msg='';
+  if(!p){document.getElementById('sms-preview').textContent='Select a patient.';return;}
+  if(type==='High-Risk Alert') msg=`Dear ${p.fname}, this is an urgent health alert from Dr. Reena Shah's clinic. Your recent health assessment indicates HIGH RISK due to ${p.conditions.join(', ')||'elevated vitals'}. Please contact us immediately at our clinic or visit the nearest hospital. Do not ignore this message. — MediChart EHR`;
+  else if(type==='Appointment Reminder') msg=`Dear ${p.fname}, this is a reminder from Dr. Reena Shah's clinic about your upcoming appointment. Please confirm or reschedule by calling us. — MediChart EHR`;
+  else if(type==='Medication Reminder') msg=`Dear ${p.fname}, please remember to take your medications today: ${p.meds.join(', ')||'as prescribed'}. Consistency is key to managing your health. — Dr. Reena Shah`;
+  else if(type==='Lab Result Ready') msg=`Dear ${p.fname}, your recent lab results are ready. Please visit the clinic at your earliest convenience to discuss the results with Dr. Reena Shah. — MediChart EHR`;
+  else msg=custom||'Type your message above.';
+  document.getElementById('sms-preview').textContent=msg;
+}
+function sendSMS(){
+  const p=patients.find(x=>x.id===document.getElementById('sms-pat').value);
+  if(!p){toast('Select a patient','error');return;}
+  const type=document.getElementById('sms-type').value;
+  const msg=document.getElementById('sms-preview').textContent;
+  commsLog.unshift({id:'CM'+Date.now(),channel:'sms',patId:p.id,patName:`${p.fname} ${p.lname}`,to:p.contact,type,message:msg,status:'sent',time:now(),date:today()});
+  closeM('sms-modal');updateStats();renderCommsLog();renderDashboard();
+  toast(`SMS sent to ${p.fname} ${p.lname} (${p.contact})`);
+}
+async function bulkNotifyHighRisk(channel){
+  const highRisk=patients.filter(p=>p.aiAnalysis&&(p.aiAnalysis.riskLevel==='High'||p.aiAnalysis.riskLevel==='Critical'));
+  if(!highRisk.length){toast('No high-risk patients analysed yet. Run AI analysis first.','warning');return;}
+  highRisk.forEach(p=>{
+    commsLog.unshift({id:'CM'+Date.now()+Math.random(),channel,patId:p.id,patName:`${p.fname} ${p.lname}`,to:channel==='sms'?p.contact:p.email,type:'High-Risk Alert',message:`Urgent health alert for ${p.fname} ${p.lname} — Risk: ${p.aiAnalysis.riskLevel}`,status:'sent',time:now(),date:today()});
+  });
+  updateStats();renderCommsLog();renderDashboard();
+  toast(`Bulk ${channel.toUpperCase()} sent to ${highRisk.length} high-risk patients`);
+}
+
+// ═══════════════════════════════════════════════════════
+// EMAIL
+// ═══════════════════════════════════════════════════════
+function openSendEmail(patId){
+  const sel=document.getElementById('email-pat');
+  sel.innerHTML=patients.map(p=>`<option value="${p.id}">${p.fname} ${p.lname}</option>`).join('');
+  if(patId)sel.value=patId;
+  fillEmailFields();
+  document.getElementById('email-modal').classList.add('open');
+}
+function fillEmailFields(){
+  const p=patients.find(x=>x.id===document.getElementById('email-pat').value);
+  if(p){document.getElementById('email-to').value=p.email||'';}
+  updateEmailPreview();
+}
+function updateEmailPreview(){
+  const p=patients.find(x=>x.id===document.getElementById('email-pat').value);
+  const type=document.getElementById('email-type').value;
+  if(!p){return;}
+  let subj='',body='';
+  if(type==='High-Risk Health Alert'){
+    subj=`⚠ Urgent Health Alert — Action Required — ${p.fname} ${p.lname}`;
+    body=`Dear ${p.fname},\n\nThis is an urgent communication from Dr. Reena Shah's clinic regarding your health status.\n\nYour recent assessment has identified HIGH-RISK health conditions:\n• Conditions: ${p.conditions.join(', ')||'Elevated vitals'}\n• Blood Pressure: ${p.bp} mmHg\n• Blood Sugar: ${p.sugar} mg/dL\n\nImmediate Action Required:\n1. Please contact our clinic within 24 hours\n2. Do not stop any medications without consulting us\n3. If you experience chest pain, breathlessness, or severe symptoms, call emergency services immediately\n\nContact: Dr. Reena Shah\nPhone: +91 22 1234 5678\nEmail: clinic@medichart.health\n\nTake care,\nMediChart EHR Team`;
+  } else if(type==='Chronic Disease Management Plan'){
+    subj=`Your Chronic Disease Management Plan — ${p.fname} ${p.lname}`;
+    body=`Dear ${p.fname},\n\nPlease find below your personalised chronic disease management plan from Dr. Reena Shah.\n\nDiagnosed Conditions: ${p.conditions.join(', ')||'None'}\nCurrent Medications: ${p.meds.join(', ')||'None'}\n\nKey Recommendations:\n• Monitor blood pressure daily\n• Maintain a low-sodium, low-sugar diet\n• Exercise for at least 30 minutes, 5 days a week\n• Attend all scheduled follow-up appointments\n• Take medications exactly as prescribed\n\nNext Review: ${p.nextReview||'To be scheduled'}\n\nRegards,\nDr. Reena Shah | MediChart EHR`;
+  } else if(type==='SDOH Resource Guide'){
+    subj=`Community Support Resources for You — MediChart EHR`;
+    body=`Dear ${p.fname},\n\nWe care about your overall wellbeing beyond clinical care. Here are community resources that may help you:\n\n${sdohOrgs.slice(0,3).map(o=>`• ${o.name} (${o.type})\n  ${o.description}\n  Contact: ${o.contact}`).join('\n\n')}\n\nPlease reach out to these organisations for support with food, housing, transportation, or financial assistance.\n\nWarm regards,\nDr. Reena Shah | MediChart EHR`;
+  } else {
+    subj=`Health Update from Dr. Reena Shah — ${p.fname} ${p.lname}`;
+    body=`Dear ${p.fname},\n\nThank you for visiting our clinic. Please find your health summary enclosed.\n\nRegards,\nDr. Reena Shah`;
+  }
+  document.getElementById('email-subj').value=subj;
+  document.getElementById('email-preview').textContent=body;
+}
+async function aiDraftEmail(){
+  const p=patients.find(x=>x.id===document.getElementById('email-pat').value);
+  if(!p){toast('Select a patient','error');return;}
+  toast('AI drafting email…','info');
+  const sys=`You are a clinical communication assistant for Dr. Reena Shah. Write a professional, empathetic patient email. Be clear, caring, and actionable. Plain text, no markdown.`;
+  const type=document.getElementById('email-type').value;
+  const body=await callClaude(sys,`Write a ${type} email for this patient:\n${patSum(p)}`);
+  document.getElementById('email-preview').textContent=body;
+  toast('AI email draft ready');
+}
+function sendEmail(){
+  const p=patients.find(x=>x.id===document.getElementById('email-pat').value);
+  if(!p){toast('Select a patient','error');return;}
+  const subj=document.getElementById('email-subj').value;
+  const body=document.getElementById('email-preview').textContent;
+  commsLog.unshift({id:'CM'+Date.now(),channel:'email',patId:p.id,patName:`${p.fname} ${p.lname}`,to:p.email,type:document.getElementById('email-type').value,subject:subj,message:body,status:'sent',time:now(),date:today()});
+  closeM('email-modal');updateStats();renderCommsLog();renderDashboard();
+  toast(`Email sent to ${p.email}`);
+}
+
+// ═══════════════════════════════════════════════════════
+// AGENCY
+// ═══════════════════════════════════════════════════════
+function openNotifyAgency(patId){
+  const psel=document.getElementById('ag-pat');
+  psel.innerHTML=`<option value="">— General Alert —</option>`+patients.map(p=>`<option value="${p.id}">${p.fname} ${p.lname}</option>`).join('');
+  if(patId)psel.value=patId;
+  document.getElementById('ag-agency').innerHTML=agencies.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
+  updateAgencyPreview();
+  document.getElementById('agency-modal').classList.add('open');
+}
+function updateAgencyPreview(){
+  const pid=document.getElementById('ag-pat').value;
+  const p=pid?patients.find(x=>x.id===pid):null;
+  const ag=agencies.find(x=>x.id===document.getElementById('ag-agency').value)||agencies[0];
+  const type=document.getElementById('ag-type').value;
+  const highRiskCount=patients.filter(x=>x.aiAnalysis&&(x.aiAnalysis.riskLevel==='High'||x.aiAnalysis.riskLevel==='Critical')).length;
+  let msg=`FROM: MediChart EHR — Dr. Reena Shah's Clinic\nTO: ${ag.name}\nDATE: ${today()} ${now()}\nALERT TYPE: ${type}\n\n`;
+  if(p) msg+=`PATIENT: ${p.fname} ${p.lname} (${p.id})\nAge: ${calcAge(p.dob)}, ${p.sex}\nConditions: ${p.conditions.join(', ')||'None'}\nRisk Level: ${p.aiAnalysis?.riskLevel||p.risk}\nAI Assessment: ${p.aiAnalysis?.summary||'Not yet analysed'}\nSDOH Factors: ${p.sdoh.join(', ')||'None'}\n\nACTION REQUESTED: Immediate follow-up and support coordination.`;
+  else msg+=`CLINIC REPORT: ${highRiskCount} high-risk patients identified in current EHR.\nRequest support for disease surveillance, community outreach, and resource coordination.\n\nACTION REQUESTED: Please acknowledge and coordinate response.`;
+  document.getElementById('ag-preview').textContent=msg;
+}
+function sendAgencyAlert(){
+  const ag=agencies.find(x=>x.id===document.getElementById('ag-agency').value)||agencies[0];
+  const pid=document.getElementById('ag-pat').value;
+  const p=pid?patients.find(x=>x.id===pid):null;
+  agencyLog.unshift({id:'AGL'+Date.now(),agencyId:ag.id,agencyName:ag.name,patId:pid,patName:p?`${p.fname} ${p.lname}`:'General Alert',type:document.getElementById('ag-type').value,message:document.getElementById('ag-preview').textContent,status:'sent',time:now(),date:today()});
+  closeM('agency-modal');updateBadges();updateStats();renderAgencyPage();renderDashboard();
+  toast(`Agency alert sent to ${ag.name}`,'warning');
+}
+async function notifyAllAgencies(){
+  const highRisk=patients.filter(p=>p.aiAnalysis&&(p.aiAnalysis.riskLevel==='High'||p.aiAnalysis.riskLevel==='Critical'));
+  if(!highRisk.length){toast('Run AI analysis first to identify critical patients','warning');return;}
+  agencies.slice(0,2).forEach(ag=>{
+    agencyLog.unshift({id:'AGL'+Date.now()+Math.random(),agencyId:ag.id,agencyName:ag.name,patId:'',patName:'Batch Alert',type:'Cluster of Chronic Disease Cases',message:`Batch alert: ${highRisk.length} high-risk patients identified.`,status:'sent',time:now(),date:today()});
+  });
+  updateBadges();updateStats();renderAgencyPage();renderDashboard();
+  toast(`${agencies.slice(0,2).length} health agencies notified`,'warning');
+}
+
+// ═══════════════════════════════════════════════════════
+// SDOH
+// ═══════════════════════════════════════════════════════
+function openNotifySDOH(patId){
+  const psel=document.getElementById('sdoh-pat');
+  psel.innerHTML=patients.map(p=>`<option value="${p.id}">${p.fname} ${p.lname}</option>`).join('');
+  if(patId)psel.value=patId;
+  document.getElementById('sdoh-org').innerHTML=sdohOrgs.map(o=>`<option value="${o.id}">${o.name} (${o.type})</option>`).join('');
+  updateSDOHPreview();
+  document.getElementById('sdoh-modal').classList.add('open');
+}
+function updateSDOHPreview(){
+  const p=patients.find(x=>x.id===document.getElementById('sdoh-pat').value);
+  const org=sdohOrgs.find(x=>x.id===document.getElementById('sdoh-org').value)||sdohOrgs[0];
+  const need=document.getElementById('sdoh-need').value;
+  if(!p)return;
+  const msg=`SDOH REFERRAL\nFrom: Dr. Reena Shah, MediChart EHR\nTo: ${org.name}\nDate: ${today()} ${now()}\n\nPATIENT REFERRAL\nName: ${p.fname} ${p.lname}\nAge: ${calcAge(p.dob)}, ${p.sex}\nContact: ${p.contact}\nAddress: ${p.address}\n\nSOCIAL NEED IDENTIFIED: ${need}\nKnown SDOH Risk Factors: ${p.sdoh.join(', ')||'Not recorded'}\nClinical Conditions: ${p.conditions.join(', ')||'None'}\n\nREQUEST: Please provide ${need} support and care coordination for this patient. Kindly acknowledge receipt and update the patient within 5 working days.\n\nClinician Signature: Dr. Reena Shah\nClinic Contact: +91 22 1234 5678`;
+  document.getElementById('sdoh-preview').textContent=msg;
+}
+function sendSDOHReferral(){
+  const p=patients.find(x=>x.id===document.getElementById('sdoh-pat').value);
+  const org=sdohOrgs.find(x=>x.id===document.getElementById('sdoh-org').value)||sdohOrgs[0];
+  const need=document.getElementById('sdoh-need').value;
+  if(!p){toast('Select a patient','error');return;}
+  sdohLog.unshift({id:'SL'+Date.now(),orgId:org.id,orgName:org.name,orgType:org.type,patId:p.id,patName:`${p.fname} ${p.lname}`,need,message:document.getElementById('sdoh-preview').textContent,status:'sent',time:now(),date:today()});
+  closeM('sdoh-modal');updateBadges();updateStats();renderSDOHPage();renderDashboard();
+  toast(`SDOH referral sent to ${org.name} for ${p.fname}`);
+}
+async function notifyAllSDOH(){
+  const atRisk=patients.filter(p=>p.sdoh&&p.sdoh.length>0);
+  if(!atRisk.length){toast('No patients with SDOH risk factors recorded','warning');return;}
+  atRisk.forEach(p=>{
+    const org=sdohOrgs[0];
+    sdohLog.unshift({id:'SL'+Date.now()+Math.random(),orgId:org.id,orgName:org.name,orgType:org.type,patId:p.id,patName:`${p.fname} ${p.lname}`,need:'Care Coordination',message:`Batch SDOH referral for ${p.fname} ${p.lname}. SDOH risks: ${p.sdoh.join(', ')}`,status:'sent',time:now(),date:today()});
+  });
+  updateBadges();updateStats();renderSDOHPage();renderDashboard();
+  toast(`SDOH referrals sent for ${atRisk.length} patients`);
+}
+
+// ═══════════════════════════════════════════════════════
+// AGENT CHAT
+// ═══════════════════════════════════════════════════════
+async function sendAgent(){
+  const inp=document.getElementById('agent-inp');
+  const msg=inp.value.trim();if(!msg)return;inp.value='';
+  const msgs=document.getElementById('agent-msgs');
+  msgs.innerHTML+=`<div class="amsg"><div class="aico us">Dr</div><div class="abub us">${msg}</div></div>`;
+  const tid='t'+Date.now();
+  msgs.innerHTML+=`<div id="${tid}" class="amsg"><div class="aico ag">AI</div><div class="abub ag" style="color:var(--text3)"><span class="pulse-dot" style="display:inline-block"></span> Thinking…</div></div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+  const allPats=patients.map(patSum).join('\n\n---\n\n');
+  const commsSum=commsLog.slice(0,5).map(c=>`${c.channel.toUpperCase()} to ${c.patName}: ${c.type} (${c.time})`).join('\n');
+  const agSum=agencyLog.slice(0,3).map(a=>`${a.agencyName}: ${a.type} (${a.time})`).join('\n');
+  const sdohSum=sdohLog.slice(0,3).map(s=>`${s.patName} → ${s.orgName}: ${s.need} (${s.time})`).join('\n');
+  const sys=`You are the AI medical agent for Dr. Reena Shah's EHR. You have full access to all patient data, communications, agency alerts, and SDOH referrals. Be concise and clinically useful.\n\nPATIENTS:\n${allPats}\n\nRECENT COMMS:\n${commsSum||'None'}\nAGENCY ALERTS:\n${agSum||'None'}\nSDOH REFERRALS:\n${sdohSum||'None'}`;
+  agentHistory.push({role:'user',content:msg});
+  try{
+    const reply=await callClaude(sys,'',agentHistory);
+    agentHistory.push({role:'assistant',content:reply});
+    document.getElementById(tid).outerHTML=`<div class="amsg"><div class="aico ag">AI</div><div class="abub ag">${reply.replace(/\n/g,'<br>')}</div></div>`;
+  }catch(e){document.getElementById(tid).outerHTML=`<div class="amsg"><div class="aico ag">AI</div><div class="abub ag" style="color:var(--red)">Error. Try again.</div></div>`;}
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════
+function updateBadges(){
+  const active=aiAlerts.filter(a=>!a.dismissed).length;
+  document.getElementById('alert-nav-badge').textContent=active;
+  document.getElementById('comms-nav-badge').textContent=commsLog.length;
+  document.getElementById('agency-nav-badge').textContent=agencyLog.length;
+  document.getElementById('sdoh-nav-badge').textContent=sdohLog.length;
+}
+function updateStats(){
+  document.getElementById('st-total').textContent=patients.length;
+  document.getElementById('st-chronic').textContent=patients.filter(p=>p.conditions.length>0).length;
+  document.getElementById('st-alerts').textContent=aiAlerts.filter(a=>!a.dismissed).length;
+  document.getElementById('st-comms').textContent=commsLog.length;
+  document.getElementById('st-agencies').textContent=agencyLog.length;
+  updateBadges();
+}
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const nav=document.getElementById('nav-'+name);if(nav)nav.classList.add('active');
+  const renders={dashboard:renderDashboard,patients:renderPatTable,alerts:renderAlerts,comms:renderCommsLog,agencies:renderAgencyPage,sdoh:renderSDOHPage,chronic:renderChronic,appointments:renderAppts};
+  if(renders[name])renders[name]();
+}
+function renderDashboard(){
+  updateStats();
+  const recent=[...patients].sort((a,b)=>new Date(b.lastVisit)-new Date(a.lastVisit)).slice(0,5);
+  document.getElementById('dash-patients').innerHTML=recent.map(p=>`<div style="display:flex;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;gap:9px" onclick="viewPat('${p.id}')"><div style="width:30px;height:30px;border-radius:50%;background:var(--green-dim);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--green);flex-shrink:0">${p.fname[0]}${p.lname[0]}</div><div style="flex:1"><div style="font-size:12px;font-weight:500">${p.fname} ${p.lname}</div><div style="font-size:9px;color:var(--text3)">${p.lastVisit}</div></div>${aiRiskBadge(p)}</div>`).join('');
+  const actAlerts=aiAlerts.filter(a=>!a.dismissed).slice(0,4);
+  document.getElementById('dash-alerts').innerHTML=actAlerts.length?actAlerts.map(a=>`<div style="display:flex;gap:8px;padding:9px 16px;border-bottom:1px solid var(--border);cursor:pointer" onclick="viewPat('${a.patId}')"><span style="color:${a.sev==='critical'?'var(--red)':a.sev==='warning'?'var(--amber)':'var(--blue)'};font-size:11px;margin-top:2px">●</span><div><div style="font-size:11px;font-weight:500">${a.patName}</div><div style="font-size:10px;color:var(--text3);line-height:1.4">${a.text.substring(0,70)}…</div></div></div>`).join(''):`<div style="text-align:center;padding:20px;color:var(--text3);font-size:11px">Run AI Analysis to generate alerts.</div>`;
+  const recentComms=commsLog.slice(0,4);
+  document.getElementById('dash-comms').innerHTML=recentComms.length?recentComms.map(c=>`<div style="display:flex;gap:8px;padding:9px 16px;border-bottom:1px solid var(--border)"><span style="color:${c.channel==='sms'?'var(--green)':'var(--blue)'};font-size:11px;margin-top:2px">${c.channel==='sms'?'📱':'✉'}</span><div><div style="font-size:11px;font-weight:500">${c.patName}</div><div style="font-size:10px;color:var(--text3)">${c.type} · ${c.time}</div></div></div>`).join(''):`<div style="text-align:center;padding:20px;color:var(--text3);font-size:11px">No communications yet.</div>`;
+}
+function renderPatTable(){
+  const q=(document.getElementById('pat-search')?.value||'').toLowerCase();
+  const f=patients.filter(p=>`${p.fname} ${p.lname} ${p.id}`.toLowerCase().includes(q));
+  document.getElementById('pat-tbody').innerHTML=f.length?f.map(p=>`<tr class="cl" onclick="viewPat('${p.id}')"><td><div class="pn">${p.fname} ${p.lname}</div><div class="pid">${p.id}</div></td><td style="color:var(--text2)">${calcAge(p.dob)} / ${p.sex}</td><td><span class="badge bgr">${p.blood}</span></td><td>${conds(p.conditions)}</td><td>${aiRiskBadge(p)}</td><td style="text-align:right"><button class="btn btn-ai" style="font-size:9px;padding:3px 7px" onclick="event.stopPropagation();analyseAndRefresh('${p.id}')"><div class="pulse-dot"></div>AI</button><button class="btn btn-sms" style="font-size:9px;padding:3px 7px;margin-left:3px" onclick="event.stopPropagation();openSendSMS('${p.id}')">📱</button><button class="btn btn-mail" style="font-size:9px;padding:3px 7px;margin-left:3px" onclick="event.stopPropagation();openSendEmail('${p.id}')">✉</button></td></tr>`).join(''):`<tr><td colspan="6"><div class="empty">No patients found.</div></td></tr>`;
+}
+async function analyseAndRefresh(id){await analysePatient(id);renderPatTable();updateStats();}
+function viewPat(id){
+  currentPatId=id;const p=patients.find(x=>x.id===id);if(!p)return;
+  document.getElementById('det-name').textContent=`${p.fname} ${p.lname}`;
+  const bmi=(p.weight/((p.height/100)**2)).toFixed(1);
+  const bmiL=+bmi<18.5?'Underweight':+bmi<25?'Normal':+bmi<30?'Overweight':'Obese';
+  document.getElementById('det-info').innerHTML=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:13px"><div style="width:42px;height:42px;border-radius:50%;background:var(--green-dim);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--green)">${p.fname[0]}${p.lname[0]}</div><div><div style="font-size:14px;font-weight:600">${p.fname} ${p.lname}</div><div style="font-size:10px;color:var(--text3)">${p.id} · ${p.sex} · ${aiRiskBadge(p)}</div></div></div>${[['DOB',p.dob],['Age',calcAge(p.dob)+' yrs'],['Blood',p.blood],['Contact',p.contact],['Email',p.email||'—'],['SDOH',p.sdoh.join(', ')||'None'],['Last Visit',p.lastVisit],['Next Review',p.nextReview||'—']].map(([l,v])=>`<div class="ir"><span class="il">${l}</span><span class="iv">${v}</span></div>`).join('')}`;
+  document.getElementById('det-vitals').innerHTML=`<div class="vg"><div class="vc"><div class="vl">Blood Pressure</div><div class="vv">${p.bp}</div><div class="vu">mmHg</div><div class="vs">${bpStat(p.bp.split('/')[0])}</div></div><div class="vc"><div class="vl">Blood Sugar</div><div class="vv">${p.sugar}</div><div class="vu">mg/dL</div><div class="vs">${sugarStat(p.sugar)}</div></div><div class="vc"><div class="vl">BMI</div><div class="vv">${bmi}</div><div class="vu">${bmiL}</div></div><div class="vc"><div class="vl">Wt / Ht</div><div class="vv">${p.weight}kg</div><div class="vu">${p.height}cm</div></div></div>`;
+  if(p.aiAnalysis){document.getElementById('ai-det-msgs').innerHTML=`<div class="amsg"><div class="aico ag">AI</div><div class="abub ag"><strong>Risk: ${p.aiAnalysis.riskLevel} (${p.aiAnalysis.riskScore}/100)</strong><br><br>${p.aiAnalysis.summary}<br><br>${p.aiAnalysis.urgentAlerts?.length?`<strong style="color:var(--red)">⚠ Urgent:</strong><br>${p.aiAnalysis.urgentAlerts.map(a=>`• ${a}`).join('<br>')}<br><br>`:''}${p.aiAnalysis.recommendations?.length?`<strong style="color:var(--green)">Recommendations:</strong><br>${p.aiAnalysis.recommendations.map(r=>`• ${r}`).join('<br>')}`:''}</div></div>`;}
+  currentTab='diagnoses';renderTab();
+  document.querySelectorAll('#det-tabs .tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  showPage('patient-detail');
+}
+function switchTab(tab){currentTab=tab;document.querySelectorAll('#det-tabs .tab').forEach(t=>t.classList.toggle('active',t.textContent.toLowerCase().replace(/ /g,'')===tab));renderTab();}
+function renderTab(){
+  const p=patients.find(x=>x.id===currentPatId);if(!p)return;
+  let html='';
+  if(currentTab==='diagnoses')html=p.conditions.length?p.conditions.map(c=>`<div class="di"><span class="dc">ICD-10</span><div><div class="dn">${c}</div><div class="dd">Ongoing</div></div></div>`).join(''):`<div class="empty">No diagnoses.</div>`;
+  else if(currentTab==='medications')html=p.meds.length?p.meds.map(m=>`<div class="di"><span class="dc">Rx</span><div><div class="dn">${m}</div><div class="dd">Active</div></div></div>`).join(''):`<div class="empty">No medications.</div>`;
+  else if(currentTab==='notes')html=p.notes?`<div style="font-size:12px;color:var(--text2);line-height:1.65;padding:4px 0">${p.notes}</div>`:`<div class="empty">No notes.</div>`;
+  else html=appointments.filter(a=>a.patientId===p.id).map(a=>`<div style="padding:8px 0;border-bottom:1px solid var(--border)"><div style="font-size:10px;color:var(--text3)">${a.date} ${a.time}</div><div style="font-size:12px;color:var(--text)">${a.type}</div></div>`).join('')||`<div class="empty">No history.</div>`;
+  document.getElementById('det-tab').innerHTML=html;
+}
+function renderAlerts(){
+  const c=document.getElementById('alerts-container');
+  const act=aiAlerts.filter(a=>!a.dismissed);
+  if(!act.length){c.innerHTML=`<div style="text-align:center;padding:60px;color:var(--text3)"><div style="font-size:28px;margin-bottom:10px">✓</div><div style="font-size:12px">No active alerts. Click Re-analyse All to run AI analysis.</div></div>`;return;}
+  c.innerHTML=['critical','warning','info'].flatMap(sev=>{
+    const items=act.filter(a=>a.sev===sev);if(!items.length)return[];
+    const col=sev==='critical'?'var(--red)':sev==='warning'?'var(--amber)':'var(--blue)';
+    return [`<div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:${col};margin:14px 0 8px;font-weight:700">${sev} (${items.length})</div>`,...items.map(a=>`<div style="border:1px solid var(--border);border-left:3px solid ${col};background:${sev==='critical'?'var(--red-dim)':sev==='warning'?'var(--amber-dim)':'var(--blue-dim)'};border-radius:var(--r-sm);padding:12px 14px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;font-weight:600;color:var(--text)">${a.patName}</span><span class="badge ${sev==='critical'?'br':sev==='warning'?'ba':'bb'}">${a.risk}</span></div><div style="font-size:11px;color:var(--text2);margin-bottom:8px;line-height:1.5">${a.text}</div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-ghost" style="font-size:10px" onclick="viewPat('${a.patId}')">View</button><button class="btn btn-sms" style="font-size:10px" onclick="openSendSMS('${a.patId}')">📱 SMS</button><button class="btn btn-mail" style="font-size:10px" onclick="openSendEmail('${a.patId}')">✉ Email</button><button class="btn btn-agency" style="font-size:10px" onclick="openNotifyAgency('${a.patId}')">🏥 Agency</button><button class="btn btn-sdoh" style="font-size:10px" onclick="openNotifySDOH('${a.patId}')">🤝 SDOH</button><button class="btn btn-ghost" style="font-size:10px" onclick="dismissAl('${a.id}')">Dismiss</button></div></div>`)];
+  }).join('');
+}
+function dismissAl(id){const a=aiAlerts.find(x=>x.id===id);if(a)a.dismissed=true;renderAlerts();updateStats();}
+function renderCommsLog(){
+  const sms=commsLog.filter(c=>c.channel==='sms');
+  const emails=commsLog.filter(c=>c.channel==='email');
+  const logHTML=(items,icon)=>items.length?items.map(c=>`<div class="comm-item sent"><div class="comm-header"><span class="comm-type">${icon} ${c.type}</span><span class="comm-time">${c.date} ${c.time}</span></div><div class="comm-patient">${c.patName} → ${c.to}</div><div class="comm-body">${(c.message||'').substring(0,120)}…</div></div>`).join(''):`<div class="empty">No ${icon==='📱'?'SMS':'emails'} sent yet.</div>`;
+  document.getElementById('sms-log').innerHTML=logHTML(sms,'📱');
+  document.getElementById('email-log').innerHTML=logHTML(emails,'✉');
+}
+function renderAgencyPage(){
+  document.getElementById('agency-list').innerHTML=agencies.map(a=>`<div class="agency-card ${agencyLog.find(l=>l.agencyId===a.id)?'notified':''}"><div class="agency-name">${a.name}</div><div class="agency-meta">${a.type} Agency · ${a.speciality}<br>${a.contact} · ${a.email}</div><div style="display:flex;gap:6px"><button class="btn btn-agency" style="font-size:10px" onclick="openNotifyAgency(null);document.getElementById('ag-agency').value='${a.id}';updateAgencyPreview()">Alert Agency</button>${agencyLog.find(l=>l.agencyId===a.id)?'<span class="badge br">Notified</span>':''}</div></div>`).join('');
+  document.getElementById('agency-log').innerHTML=agencyLog.length?agencyLog.map(l=>`<div class="comm-item ${l.status}"><div class="comm-header"><span class="comm-type">🏥 ${l.type}</span><span class="comm-time">${l.time}</span></div><div class="comm-patient">${l.agencyName}</div><div class="comm-body">${l.patName} · ${l.date}</div></div>`).join(''):`<div class="empty">No agency alerts sent yet.</div>`;
+}
+function renderSDOHPage(){
+  document.getElementById('sdoh-list').innerHTML=sdohOrgs.map(o=>`<div class="sdoh-card ${sdohLog.find(l=>l.orgId===o.id)?'active-org':''}"><div class="sdoh-name">${o.name}</div><div class="sdoh-meta">${o.type}<br>${o.description}<br>${o.contact}</div><div class="sdoh-tags">${o.tags.map(t=>`<span class="badge bo">${t}</span>`).join('')}</div><div style="display:flex;gap:6px"><button class="btn btn-sdoh" style="font-size:10px" onclick="openNotifySDOH(null);document.getElementById('sdoh-org').value='${o.id}';updateSDOHPreview()">Refer Patient</button>${sdohLog.find(l=>l.orgId===o.id)?'<span class="badge bo">Active Referrals</span>':''}</div></div>`).join('');
+  document.getElementById('sdoh-log').innerHTML=sdohLog.length?sdohLog.map(l=>`<div class="comm-item sent"><div class="comm-header"><span class="comm-type">🤝 ${l.need}</span><span class="comm-time">${l.time}</span></div><div class="comm-patient">${l.patName} → ${l.orgName}</div><div class="comm-body">${l.orgType} · ${l.date}</div></div>`).join(''):`<div class="empty">No SDOH referrals yet.</div>`;
+}
+function renderChronic(){
+  const ch=patients.filter(p=>p.conditions.length>0);
+  document.getElementById('chronic-tbody').innerHTML=ch.map(p=>`<tr class="cl" onclick="viewPat('${p.id}')"><td><div class="pn">${p.fname} ${p.lname}</div><div class="pid">${p.id}</div></td><td style="color:var(--text2)">${calcAge(p.dob)}</td><td>${conds(p.conditions)}</td><td>${aiRiskBadge(p)}</td><td style="color:var(--text3)">${p.lastVisit}</td><td style="color:var(--text3)">${p.nextReview||'—'}</td><td><button class="btn btn-sms" style="font-size:9px;padding:3px 7px" onclick="event.stopPropagation();openSendSMS('${p.id}')">📱</button><button class="btn btn-sdoh" style="font-size:9px;padding:3px 7px;margin-left:3px" onclick="event.stopPropagation();openNotifySDOH('${p.id}')">🤝</button></td></tr>`).join('')||`<tr><td colspan="7"><div class="empty">No chronic patients.</div></td></tr>`;
+}
+function renderAppts(){
+  document.getElementById('appt-tbody').innerHTML=appointments.sort((a,b)=>new Date(a.date)-new Date(b.date)).map(a=>{const p=patients.find(x=>x.id===a.patientId);return`<tr><td><div class="pn">${p?p.fname+' '+p.lname:'Unknown'}</div><div class="pid">${a.patientId}</div></td><td style="color:var(--text2)">${a.date} ${a.time}</td><td><span class="badge bb">${a.type}</span></td><td style="color:var(--text3)">${a.doctor}</td><td><span class="badge ${a.status==='Completed'?'bg':a.status==='Cancelled'?'br':'bgr'}">${a.status}</span></td></tr>`;}).join('');
+}
+
+// PATIENT CRUD
+function openAddPat(){
+  editMode=false;document.getElementById('pm-title').textContent='Add Patient';
+  ['fn','ln','ct','em','ad','cn','md','sdoh','nt'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value='';});
+  ['ht','wt','bs'].forEach(f=>document.getElementById('f-'+f).value='');
+  document.getElementById('f-dob').value='';document.getElementById('f-bp').value='';
+  document.getElementById('f-sex').value='Female';document.getElementById('f-bl').value='A+';document.getElementById('f-rk').value='Low';
+  document.getElementById('ep-id').value='';
+  document.getElementById('pat-modal').classList.add('open');
+}
+function openEditPat(){
+  const p=patients.find(x=>x.id===currentPatId);if(!p)return;
+  editMode=true;document.getElementById('pm-title').textContent='Edit Patient';
+  document.getElementById('ep-id').value=p.id;
+  document.getElementById('f-fn').value=p.fname;document.getElementById('f-ln').value=p.lname;
+  document.getElementById('f-dob').value=p.dob;document.getElementById('f-sex').value=p.sex;
+  document.getElementById('f-bl').value=p.blood;document.getElementById('f-ct').value=p.contact;
+  document.getElementById('f-em').value=p.email||'';document.getElementById('f-ad').value=p.address;
+  document.getElementById('f-ht').value=p.height;document.getElementById('f-wt').value=p.weight;
+  document.getElementById('f-bp').value=p.bp;document.getElementById('f-bs').value=p.sugar;
+  document.getElementById('f-cn').value=p.conditions.join(', ');document.getElementById('f-md').value=p.meds.join(', ');
+  document.getElementById('f-sdoh').value=(p.sdoh||[]).join(', ');
+  document.getElementById('f-rk').value=p.risk;document.getElementById('f-nt').value=p.notes;
+  document.getElementById('pat-modal').classList.add('open');
+}
+function savePat(){
+  const fn=document.getElementById('f-fn').value.trim(),ln=document.getElementById('f-ln').value.trim();
+  if(!fn||!ln){toast('Name required','error');return;}
+  const d={fname:fn,lname:ln,dob:document.getElementById('f-dob').value||'1990-01-01',sex:document.getElementById('f-sex').value,blood:document.getElementById('f-bl').value,contact:document.getElementById('f-ct').value.trim(),email:document.getElementById('f-em').value.trim(),address:document.getElementById('f-ad').value.trim(),height:parseInt(document.getElementById('f-ht').value)||170,weight:parseInt(document.getElementById('f-wt').value)||70,bp:document.getElementById('f-bp').value.trim()||'120/80',sugar:parseInt(document.getElementById('f-bs').value)||90,conditions:document.getElementById('f-cn').value.split(',').map(s=>s.trim()).filter(Boolean),meds:document.getElementById('f-md').value.split(',').map(s=>s.trim()).filter(Boolean),sdoh:document.getElementById('f-sdoh').value.split(',').map(s=>s.trim()).filter(Boolean),risk:document.getElementById('f-rk').value,notes:document.getElementById('f-nt').value.trim(),lastVisit:new Date().toISOString().split('T')[0],nextReview:'',aiAnalysis:null};
+  if(editMode){const i=patients.findIndex(x=>x.id===document.getElementById('ep-id').value);if(i>-1){d.aiAnalysis=patients[i].aiAnalysis;patients[i]={...patients[i],...d};currentPatId=patients[i].id;}}
+  else{d.id=nextId('P',patients);patients.push(d);}
+  closeM('pat-modal');
+  if(editMode)viewPat(currentPatId);else renderPatTable();
+  toast(editMode?'Patient updated':'Patient added');
+}
+function deleteCurrentPat(){
+  const p=patients.find(x=>x.id===currentPatId);if(!p)return;
+  if(!confirm(`Delete ${p.fname} ${p.lname}?`))return;
+  patients=patients.filter(x=>x.id!==currentPatId);
+  showPage('patients');toast('Patient deleted','info');
+}
+function openAddAppt(){
+  document.getElementById('a-pat').innerHTML=patients.map(p=>`<option value="${p.id}">${p.fname} ${p.lname}</option>`).join('');
+  document.getElementById('a-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('a-time').value='09:00';document.getElementById('a-status').value='Scheduled';
+  document.getElementById('appt-modal').classList.add('open');
+}
+function saveAppt(){
+  appointments.push({id:nextId('A',appointments),patientId:document.getElementById('a-pat').value,date:document.getElementById('a-date').value,time:document.getElementById('a-time').value,type:document.getElementById('a-type').value,doctor:document.getElementById('a-doc').value,status:document.getElementById('a-status').value});
+  closeM('appt-modal');renderAppts();toast('Appointment scheduled');
+}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeM(o.id);}));
+
+// INIT
+renderDashboard();renderAgencyPage();renderSDOHPage();
+</script>
+</body>
+</html>

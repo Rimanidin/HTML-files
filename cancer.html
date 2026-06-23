@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advanced Oral Cancer Screening System</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root{
+      --primary:#b22222;
+      --primary2:#c0392b;
+      --primary3:#e74c3c;
+      --ink:#233044;
+      --muted:#556070;
+      --card:#f8f9fa;
+      --border:#cfcfcf;
+      --shadow:0 10px 25px rgba(0,0,0,.10);
+      --shadow2:0 18px 50px rgba(0,0,0,.18);
+    }
+
+    /* Small font mode */
+    body{
+      margin:0;
+      font-family:'Inter',sans-serif;
+      font-size:13px;
+      background:linear-gradient(135deg,#eef2f7,#dfe9f3);
+      color:#111;
+    }
+
+    header{
+      background:var(--primary);
+      color:#fff;
+      padding:12px 14px;
+      text-align:center;
+      font-size:16px;
+      font-weight:600;
+      letter-spacing:.2px;
+    }
+
+    .container{
+      max-width:1100px;
+      margin:22px auto;
+      background:#fff;
+      padding:18px;
+      border-radius:12px;
+      box-shadow:var(--shadow);
+    }
+
+    h2{
+      text-align:center;
+      color:var(--primary);
+      font-size:18px;
+      margin:6px 0 4px;
+    }
+
+    .subtitle{
+      text-align:center;
+      color:var(--muted);
+      margin:0 0 14px;
+      font-size:12px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+
+    .section{
+      background:var(--card);
+      padding:14px;
+      border-radius:10px;
+      border:1px solid #ececec;
+    }
+
+    .section h3{
+      margin:0 0 8px;
+      color:var(--ink);
+      font-size:15px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    label{
+      display:block;
+      margin-top:8px;
+      font-size:12px;
+      color:#222;
+      font-weight:500;
+    }
+
+    input, select, textarea{
+      width:100%;
+      padding:7px 8px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      margin-top:4px;
+      font-size:13px;
+      background:#fff;
+      outline:none;
+      box-sizing:border-box;
+    }
+
+    textarea{ min-height:70px; resize:vertical; }
+
+    input:focus, select:focus, textarea:focus{
+      border-color:#a94442;
+      box-shadow:0 0 0 3px rgba(178,34,34,.12);
+    }
+
+    .actions{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:12px;
+      margin-top:14px;
+    }
+
+    button{
+      width:100%;
+      padding:12px;
+      background:linear-gradient(135deg,var(--primary2),var(--primary3));
+      color:#fff;
+      border:none;
+      border-radius:10px;
+      font-size:14px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    button:hover{ filter:brightness(.95); }
+
+    button.secondary{
+      background:linear-gradient(135deg,#34495e,#2c3e50);
+    }
+
+    button.ghost{
+      background:#ffffff;
+      color:var(--ink);
+      border:1px solid #d6dbe3;
+    }
+    button.ghost:hover{ background:#f5f7fb; }
+
+    .resultRow{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:14px;
+      margin-top:14px;
+      align-items:stretch;
+    }
+
+    .result{
+      padding:12px;
+      border-radius:10px;
+      font-size:15px;
+      text-align:left;
+      font-weight:600;
+      border:1px solid rgba(0,0,0,.06);
+      display:none;
+    }
+
+    .low{ background:#d4edda; color:#155724; }
+    .moderate{ background:#fff3cd; color:#856404; }
+    .high{ background:#f8d7da; color:#721c24; }
+
+    .meta{
+      margin-top:6px;
+      font-size:12px;
+      color:#2b2b2b;
+      font-weight:500;
+    }
+
+    .advice{
+      padding:12px;
+      border-radius:10px;
+      border:1px solid #e6e9f0;
+      background:#fbfcfe;
+      display:none;
+    }
+
+    .advice h4{
+      margin:0 0 8px;
+      font-size:14px;
+      color:var(--ink);
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .advice ul{
+      margin:8px 0 0 18px;
+      padding:0;
+      color:#1f2a3a;
+      line-height:1.45;
+      font-weight:500;
+    }
+
+    canvas{
+      background:#fff;
+      border:1px solid #eef1f6;
+      border-radius:10px;
+      padding:10px;
+      box-sizing:border-box;
+      width:100%;
+      height:240px;
+    }
+
+    footer{
+      margin-top:14px;
+      font-size:11px;
+      text-align:center;
+      color:#6b7686;
+      line-height:1.4;
+    }
+
+    /* Modal for Patient Education */
+    .modalOverlay{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:14px;
+      z-index:9999;
+    }
+    .modal{
+      width:min(980px, 100%);
+      background:#fff;
+      border-radius:14px;
+      box-shadow:var(--shadow2);
+      overflow:hidden;
+      border:1px solid rgba(0,0,0,.08);
+    }
+    .modalHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:12px 14px;
+      background:linear-gradient(135deg,#1f2a3a,#2c3e50);
+      color:#fff;
+    }
+    .modalHeader .title{
+      font-weight:700;
+      font-size:14px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .closeBtn{
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.25);
+      color:#fff;
+      padding:8px 10px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:13px;
+      width:auto;
+    }
+    .modalBody{
+      padding:14px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    .modalBody textarea{
+      min-height:320px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:12px;
+      line-height:1.4;
+    }
+    .modalActions{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:10px;
+      padding:12px 14px 14px;
+    }
+
+    @media (max-width: 980px){
+      .grid{ grid-template-columns:1fr; }
+      .actions{ grid-template-columns:1fr; }
+      .resultRow{ grid-template-columns:1fr; }
+      canvas{ height:220px; }
+      header{ font-size:15px; }
+      .modalActions{ grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <i class="fa-solid fa-hospital"></i>
+    Advanced Oral Cancer Screening System
+  </header>
+
+  <div class="container">
+    <h2>Clinical Risk Assessment</h2>
+    <div class="subtitle">Doctor-friendly screening + patient education generator (rule-based)</div>
+
+    <div class="grid">
+      <div class="section">
+        <h3><i class="fa-solid fa-user"></i> Patient Info</h3>
+
+        <label>Patient Name</label>
+        <input id="name" placeholder="Enter patient name" />
+
+        <label>Age</label>
+        <input type="number" id="age" placeholder="Enter age" min="0" />
+
+        <label>Family History of Cancer</label>
+        <select id="family">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+
+        <label>Primary Complaint / Notes (optional)</label>
+        <textarea id="chiefComplaint" placeholder="e.g., sore in mouth, pain, patch, duration, etc."></textarea>
+      </div>
+
+      <div class="section">
+        <h3><i class="fa-solid fa-smoking"></i> Habits / Exposures</h3>
+
+        <label>Tobacco Use (smoked/chewed)</label>
+        <select id="tobacco">
+          <option value="0">No</option>
+          <option value="2">Yes</option>
+        </select>
+
+        <label>Alcohol Consumption</label>
+        <select id="alcohol">
+          <option value="0">None</option>
+          <option value="1">Occasional</option>
+          <option value="2">Frequent</option>
+        </select>
+
+        <label>Areca nut / Betel quid use</label>
+        <select id="areca">
+          <option value="0">No</option>
+          <option value="2">Yes</option>
+        </select>
+
+        <label>Poor-fitting dentures / chronic irritation</label>
+        <select id="irritation">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div class="section">
+        <h3><i class="fa-solid fa-stethoscope"></i> Clinical Signs</h3>
+
+        <label>Non-healing ulcer (&gt; 2 weeks)</label>
+        <select id="ulcer">
+          <option value="0">No</option>
+          <option value="3">Yes</option>
+        </select>
+
+        <label>Red/White patches (Erythroplakia/Leukoplakia)</label>
+        <select id="patch">
+          <option value="0">No</option>
+          <option value="3">Yes</option>
+        </select>
+
+        <label>Induration / hard lump in lesion area</label>
+        <select id="induration">
+          <option value="0">No</option>
+          <option value="2">Yes</option>
+        </select>
+
+        <label>Bleeding on touch / spontaneous bleeding</label>
+        <select id="bleeding">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div class="section">
+        <h3><i class="fa-solid fa-heart-pulse"></i> Symptoms</h3>
+
+        <label>Difficulty swallowing (Dysphagia)</label>
+        <select id="swallow">
+          <option value="0">No</option>
+          <option value="2">Yes</option>
+        </select>
+
+        <label>Persistent mouth pain</label>
+        <select id="pain">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+
+        <label>Neck lymph node enlargement</label>
+        <select id="lymph">
+          <option value="0">No</option>
+          <option value="2">Yes</option>
+        </select>
+
+        <label>Unexplained weight loss / fatigue</label>
+        <select id="weightloss">
+          <option value="0">No</option>
+          <option value="2">Yes</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button onclick="analyze()"><i class="fa-solid fa-microscope"></i> Analyze Risk</button>
+      <button class="secondary" onclick="downloadClinicalReport()"><i class="fa-solid fa-file-arrow-down"></i> Download Clinical Report</button>
+      <button class="ghost" onclick="openEducationModal()"><i class="fa-solid fa-book-medical"></i> Generate Patient Education</button>
+    </div>
+
+    <div class="resultRow">
+      <div>
+        <div id="result" class="result"></div>
+        <div id="advice" class="advice"></div>
+      </div>
+
+      <div>
+        <canvas id="chart"></canvas>
+      </div>
+    </div>
+
+    <footer>
+      ⚠️ Screening support only (rule-based). Not a diagnostic tool. If suspicious lesion persists or red flags exist, urgent specialist evaluation and biopsy may be required.
+    </footer>
+  </div>
+
+  <!-- Patient Education Modal -->
+  <div id="modalOverlay" class="modalOverlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modalHeader">
+        <div class="title"><i class="fa-solid fa-book-medical"></i> Patient Educational Material (Auto-generated)</div>
+        <button class="closeBtn" onclick="closeEducationModal()"><i class="fa-solid fa-xmark"></i> Close</button>
+      </div>
+
+      <div class="modalBody">
+        <label style="margin:0;font-size:12px;color:#2c3e50;font-weight:600;">
+          Education Text (you can edit before printing/downloading)
+        </label>
+        <textarea id="educationText"></textarea>
+      </div>
+
+      <div class="modalActions">
+        <button class="secondary" onclick="copyEducation()"><i class="fa-solid fa-copy"></i> Copy to Clipboard</button>
+        <button onclick="printEducation()"><i class="fa-solid fa-print"></i> Print</button>
+        <button class="ghost" onclick="downloadEducation()"><i class="fa-solid fa-file-arrow-down"></i> Download (.txt)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lastScore = 0;
+    let lastRisk = "N/A";
+    let chartInstance = null;
+
+    function getVal(id){
+      return parseInt(document.getElementById(id).value, 10) || 0;
+    }
+
+    function analyze(){
+      let score = 0;
+
+      const age = parseInt(document.getElementById("age").value, 10) || 0;
+      if(age > 45) score += 2;
+
+      score += getVal("tobacco")
+            +  getVal("alcohol")
+            +  getVal("ulcer")
+            +  getVal("patch")
+            +  getVal("swallow")
+            +  getVal("pain")
+            +  getVal("lymph")
+            +  getVal("family")
+            +  getVal("areca")
+            +  getVal("irritation")
+            +  getVal("induration")
+            +  getVal("bleeding")
+            +  getVal("weightloss");
+
+      lastScore = score;
+
+      // Risk buckets
+      let risk = "LOW";
+      let cls = "low";
+      if(score > 6) { risk = "MODERATE"; cls = "moderate"; }
+      if(score > 11){ risk = "HIGH"; cls = "high"; }
+      lastRisk = risk;
+
+      // Display result
+      const result = document.getElementById("result");
+      result.style.display = "block";
+      result.className = "result " + cls;
+
+      const redFlags = computeRedFlags();
+      const rfText = redFlags.length ? ("<br><span class='meta'>Red flags: " + redFlags.join(", ") + "</span>") : "";
+      result.innerHTML = `
+        Risk Level: <b>${risk}</b>
+        <div class="meta">Clinical Score: <b>${score}</b> (rule-based)</div>
+        ${rfText}
+      `;
+
+      // Advice panel
+      const advice = document.getElementById("advice");
+      advice.style.display = "block";
+      advice.innerHTML = buildAdviceHTML(risk, score, redFlags);
+
+      // Chart
+      renderChart(score);
+    }
+
+    function computeRedFlags(){
+      const flags = [];
+      if(getVal("ulcer") >= 3) flags.push("Non-healing ulcer >2 weeks");
+      if(getVal("patch") >= 3) flags.push("Red/white patch");
+      if(getVal("induration") >= 2) flags.push("Induration/hard lump");
+      if(getVal("lymph") >= 2) flags.push("Neck node enlargement");
+      if(getVal("weightloss") >= 2) flags.push("Unexplained weight loss");
+      if(getVal("swallow") >= 2) flags.push("Dysphagia");
+      return flags;
+    }
+
+    function buildAdviceHTML(risk, score, redFlags){
+      // General safe clinical guidance (non-prescriptive)
+      const urgent = (risk === "HIGH" || redFlags.length >= 2);
+
+      const nextSteps = [];
+      if(urgent){
+        nextSteps.push("Arrange urgent clinical evaluation by dentist / oral medicine / ENT / oncology as per local pathway.");
+        nextSteps.push("If lesion persists >2 weeks or has induration/neck nodes, prioritize specialist review; biopsy may be required for diagnosis.");
+        nextSteps.push("Document lesion site, size, surface, induration, bleeding, pain, duration; consider photographic documentation (with consent).");
+      } else if(risk === "MODERATE"){
+        nextSteps.push("Schedule professional oral examination and consider referral if lesion persists >2 weeks or worsens.");
+        nextSteps.push("Eliminate irritants (sharp tooth edge, ill-fitting dentures) and reassess after clinician-led management.");
+        nextSteps.push("Reinforce cessation of tobacco/areca and reduce alcohol; counsel on follow-up timeline.");
+      } else {
+        nextSteps.push("Maintain routine dental follow-up; if any lesion persists beyond 2 weeks, seek clinical evaluation.");
+        nextSteps.push("Focus on risk reduction (avoid tobacco/areca, moderate alcohol, maintain oral hygiene).");
+      }
+
+      const habits = [
+        "Stop tobacco use (smoking/chewing). Seek cessation support programs or counseling if needed.",
+        "Avoid areca nut/betel quid and smokeless tobacco products.",
+        "Limit alcohol; avoid combined tobacco + alcohol exposure which increases risk.",
+        "Reduce chronic irritation: check dentures, sharp teeth, or habitual cheek biting—fix through dental care."
+      ];
+
+      const diet = [
+        "Choose a balanced diet rich in fruits and vegetables; prioritize whole foods and adequate hydration.",
+        "Limit very hot beverages and avoid irritant foods if ulcers/pain are present (very spicy/acidic foods may worsen discomfort).",
+        "If chewing is painful: soft diet options (soups, yogurt, mashed foods) until evaluated."
+      ];
+
+      const oralCare = [
+        "Maintain gentle oral hygiene: soft brush, non-irritating toothpaste; rinse after meals.",
+        "Avoid harmful home remedies (caustic powders/strong chemicals) applied to mouth lesions.",
+        "If dentures are worn, clean regularly and remove at night unless clinician advises otherwise."
+      ];
+
+      const medicationSafety = [
+        "Avoid self-starting antibiotics or steroid gels without clinician advice (can delay correct diagnosis).",
+        "For pain, use only over-the-counter options as per label instructions and personal medical suitability; consult a clinician/pharmacist if unsure.",
+        "Topical numbing agents may temporarily mask symptoms—do not use as a substitute for evaluation."
+      ];
+
+      const social = [
+        "Encourage family support for quitting tobacco/areca/alcohol; consider behavioral counseling.",
+        "Address stress/sleep; support groups or counseling may help with habit cessation and adherence to follow-up.",
+        "If access is a barrier (travel/cost), arrange local screening camps or tele-consult options where available."
+      ];
+
+      const warning = [
+        "Seek urgent care if there is rapid growth, persistent bleeding, trouble breathing/swallowing, new neck lump, severe weight loss, or symptoms persisting beyond 2 weeks."
+      ];
+
+      const block = (title, icon, arr) => `
+        <h4><i class="fa-solid ${icon}"></i> ${title}</h4>
+        <ul>${arr.map(x => `<li>${x}</li>`).join("")}</ul>
+      `;
+
+      return `
+        ${block("Clinical Next Steps", "fa-clipboard-check", nextSteps)}
+        ${block("Habits & Risk Reduction", "fa-ban-smoking", habits)}
+        ${block("Dietary Guidance", "fa-apple-whole", diet)}
+        ${block("Oral Hygiene & Local Care", "fa-tooth", oralCare)}
+        ${block("Medication Safety (General)", "fa-pills", medicationSafety)}
+        ${block("Social / Lifestyle Support", "fa-people-group", social)}
+        ${block("When to Seek Urgent Help", "fa-triangle-exclamation", warning)}
+      `;
+    }
+
+    function renderChart(score){
+      const ctx = document.getElementById("chart");
+      if(chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx,{
+        type: "bar",
+        data: {
+          labels: ["Risk Score"],
+          datasets: [{
+            label: "Clinical Score",
+            data: [score],
+            backgroundColor: "#c0392b"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    function downloadClinicalReport(){
+      const name = document.getElementById("name").value || "Patient";
+      const age = document.getElementById("age").value || "N/A";
+      const complaint = (document.getElementById("chiefComplaint").value || "").trim();
+      const redFlags = computeRedFlags();
+
+      const report =
+`ORAL CANCER SCREENING - CLINICAL SUMMARY
+---------------------------------------
+Patient Name: ${name}
+Age: ${age}
+
+Risk Level: ${lastRisk}
+Risk Score: ${lastScore}
+
+Red Flags: ${redFlags.length ? redFlags.join(", ") : "None flagged by tool"}
+
+Chief Complaint / Notes:
+${complaint || "N/A"}
+
+Risk Factors & Inputs:
+- Tobacco: ${labelOf("tobacco")}
+- Alcohol: ${labelOf("alcohol")}
+- Areca/Betel: ${labelOf("areca")}
+- Chronic Irritation: ${labelOf("irritation")}
+- Non-healing ulcer: ${labelOf("ulcer")}
+- Red/White patches: ${labelOf("patch")}
+- Induration: ${labelOf("induration")}
+- Bleeding: ${labelOf("bleeding")}
+- Dysphagia: ${labelOf("swallow")}
+- Pain: ${labelOf("pain")}
+- Lymph nodes: ${labelOf("lymph")}
+- Weight loss: ${labelOf("weightloss")}
+- Family history: ${labelOf("family")}
+
+Notes:
+- Rule-based screening only; not diagnostic.
+- Consider specialist evaluation and biopsy where clinically indicated.
+`;
+
+      const blob = new Blob([report], { type:"text/plain" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Clinical_Oral_Cancer_Screening_Report.txt";
+      link.click();
+    }
+
+    function labelOf(id){
+      const el = document.getElementById(id);
+      return el.options[el.selectedIndex].text;
+    }
+
+    /* Patient Education Generator */
+    function openEducationModal(){
+      // Ensure we have a score; if user forgot to analyze, run analyze.
+      if(lastRisk === "N/A") analyze();
+
+      const text = buildPatientEducationText();
+      document.getElementById("educationText").value = text;
+
+      document.getElementById("modalOverlay").style.display = "flex";
+    }
+
+    function closeEducationModal(){
+      document.getElementById("modalOverlay").style.display = "none";
+    }
+
+    function buildPatientEducationText(){
+      const name = document.getElementById("name").value || "Patient";
+      const age = document.getElementById("age").value || "N/A";
+      const redFlags = computeRedFlags();
+
+      // Patient-friendly next steps based on risk
+      let steps = [];
+      if(lastRisk === "HIGH"){
+        steps = [
+          "Please arrange an urgent visit with a dental specialist / ENT / oral medicine clinic.",
+          "If your mouth sore/patch has lasted more than 2 weeks, you may need further tests. A biopsy is the standard way to confirm the cause.",
+          "Do not delay if you notice a new neck lump, bleeding, difficulty swallowing, or weight loss."
+        ];
+      } else if(lastRisk === "MODERATE"){
+        steps = [
+          "Please book an appointment with a dentist for a detailed mouth check.",
+          "If the sore/patch does not improve within 2 weeks or gets worse, a specialist review may be needed.",
+          "Removing irritants (loose dentures, sharp teeth) can help but should be guided by a clinician."
+        ];
+      } else {
+        steps = [
+          "Your current score suggests low risk, but any mouth sore/patch lasting more than 2 weeks should still be checked by a dentist.",
+          "Continue routine dental checkups and focus on healthy habits."
+        ];
+      }
+
+      const habits = [
+        "Stop tobacco (smoking/chewing) and avoid areca nut/betel quid.",
+        "Limit alcohol consumption.",
+        "Maintain good oral hygiene and regular dental visits."
+      ];
+
+      const diet = [
+        "Eat a balanced diet: fruits, vegetables, whole grains, and adequate protein.",
+        "Drink water regularly. If mouth is sore, choose soft foods (soups, yogurt, mashed foods).",
+        "Avoid very spicy/acidic foods and very hot drinks if they irritate the lesion."
+      ];
+
+      const medication = [
+        "Avoid self-medicating with antibiotics or steroid mouth gels without medical advice.",
+        "For pain, use only over-the-counter medicines as per label and your medical suitability (ask a clinician/pharmacist if unsure).",
+        "Home remedies or strong chemicals applied to sores can worsen the condition—avoid them."
+      ];
+
+      const social = [
+        "Ask family/friends to support you in quitting tobacco/areca and reducing alcohol.",
+        "If quitting is difficult, request professional cessation counseling or programs.",
+        "Keep follow-up appointments even if symptoms reduce temporarily."
+      ];
+
+      const warning = [
+        "Seek urgent care if: sore/patch lasts >2 weeks, bleeding, growing lump, trouble swallowing/breathing, new neck lump, unexplained weight loss, or severe pain."
+      ];
+
+      const line = (title, items) => `${title}\n- ${items.join("\n- ")}\n`;
+
+      return (
+`PATIENT EDUCATION HANDOUT – ORAL HEALTH SCREENING
+================================================
+Name: ${name}
+Age: ${age}
+Screening Result: ${lastRisk} RISK (Score: ${lastScore})
+${redFlags.length ? "Key findings noted: " + redFlags.join(", ") : "Key findings noted: None highlighted by the tool"}
+
+IMPORTANT:
+This screening score is not a diagnosis. Only a clinician can diagnose the cause of a mouth lesion, and some cases may require tests (including biopsy).
+
+WHAT YOU SHOULD DO NEXT:
+- ${steps.join("\n- ")}
+
+${line("HEALTHY HABITS", habits)}
+${line("DIETARY GUIDANCE", diet)}
+${line("MEDICATION SAFETY (GENERAL)", medication)}
+${line("SOCIAL SUPPORT / FOLLOW-UP", social)}
+${line("WHEN TO SEEK URGENT HELP", warning)}
+
+Prepared by: Oral Cancer Screening Tool (Educational Use)
+Date: ${new Date().toLocaleDateString()}
+`
+      );
+    }
+
+    async function copyEducation(){
+      const text = document.getElementById("educationText").value;
+      try{
+        await navigator.clipboard.writeText(text);
+        alert("Copied to clipboard.");
+      }catch(e){
+        alert("Clipboard copy not supported. Please select and copy manually.");
+      }
+    }
+
+    function downloadEducation(){
+      const text = document.getElementById("educationText").value || "";
+      const blob = new Blob([text], { type:"text/plain" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Patient_Education_Oral_Screening.txt";
+      link.click();
+    }
+
+    function printEducation(){
+      const text = document.getElementById("educationText").value || "";
+      const w = window.open("", "_blank");
+      w.document.write(`
+        <html><head><title>Patient Education</title>
+        <style>
+          body{font-family:Arial, sans-serif; white-space:pre-wrap; font-size:12px; line-height:1.4; padding:20px;}
+          h1{font-size:16px;}
+        </style></head>
+        <body>${escapeHtml(text)}</body></html>
+      `);
+      w.document.close();
+      w.focus();
+      w.print();
+      w.close();
+    }
+
+    function escapeHtml(str){
+      return str
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;");
+    }
+  </script>
+</body>
+</html>

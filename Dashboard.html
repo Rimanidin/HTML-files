@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Management Dashboard</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body { margin:0; font-family: Arial; }
+
+.header {
+  background:#2c3e50;
+  color:white;
+  padding:12px;
+  text-align:center;
+  font-size:18px;
+}
+
+.container { display:flex; }
+
+.sidebar {
+  width:200px;
+  background:#34495e;
+  height:100vh;
+}
+
+.sidebar a {
+  display:block;
+  padding:12px;
+  color:white;
+  cursor:pointer;
+}
+
+.sidebar a:hover { background:#1abc9c; }
+
+.content {
+  flex:1;
+  padding:20px;
+  background:#f4f6f8;
+}
+
+.filterBar {
+  display:flex;
+  gap:20px;
+  align-items:center;
+  margin-top:10px;
+}
+
+select, button { padding:5px; }
+
+button {
+  background:#2c3e50;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+button:hover { background:#1abc9c; }
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  margin-top:20px;
+  font-size:10px;
+}
+
+th, td {
+  border:1px solid #ccc;
+  padding:6px;
+}
+
+th { background:#eee; }
+
+.chartBox {
+  margin-top:30px;
+  padding:15px;
+  background:white;
+  border:1px solid #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">Management Dashboard</div>
+
+<div class="container">
+
+<div class="sidebar">
+  <a onclick="showReports()">Reports</a>
+  <a onclick="showAnalytics()">Analytics</a>
+</div>
+
+<div class="content" id="contentArea"></div>
+
+</div>
+
+<script>
+
+let data = [];
+let columns = [];
+let selectedCategory = "";
+let selectedRelease = "";
+let chartType = "bar";
+let chartInstance;
+
+// ✅ Keep last displayed dataset
+let currentTableData = [];
+
+// ================= REPORTS =================
+function showReports() {
+  document.getElementById('contentArea').innerHTML = `
+    <h2>Upload Excel File</h2>
+
+    <input type="file" id="fileInput">
+
+    <div class="filterBar">
+      <label>Category:</label>
+      <select id="categoryFilter"><option value="">All</option></select>
+
+      <label>Release:</label>
+      <select id="releaseFilter">
+        <option value="">All</option>
+        <option>V25Q3</option>
+        <option>V25Q4</option>
+        <option>V26Q1</option>
+        <option>V26Q2</option>
+      </select>
+
+      <button onclick="applyFilters()">Apply</button>
+    </div>
+
+    <table id="dataTable"></table>
+
+    <div class="chartBox">
+      <h3>Analytics Chart</h3>
+
+      <label>Chart Type:</label>
+      <select id="chartTypeSelect">
+        <option value="bar">Bar</option>
+        <option value="pie">Pie</option>
+        <option value="line">Line</option>
+      </select>
+
+      <button onclick="generateChart()">Generate Chart</button>
+
+      <canvas id="chart"></canvas>
+    </div>
+  `;
+
+  document.getElementById('fileInput').addEventListener('change', uploadFile);
+
+  document.getElementById('categoryFilter').onchange = e => selectedCategory = e.target.value;
+  document.getElementById('releaseFilter').onchange = e => selectedRelease = e.target.value;
+  document.getElementById('chartTypeSelect').onchange = e => chartType = e.target.value;
+}
+
+// ================= FILE UPLOAD =================
+function uploadFile(e) {
+
+  const file = e.target.files[0];
+  const reader = new FileReader();
+
+  reader.onload = function(evt) {
+
+    const wb = XLSX.read(evt.target.result, { type:'binary' });
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+
+    data = XLSX.utils.sheet_to_json(sheet);
+    columns = Object.keys(data[0] || {});
+
+    populateCategory();
+    renderTable(data);   // show all
+  };
+
+  reader.readAsBinaryString(file);
+}
+
+// ================= CATEGORY =================
+function populateCategory() {
+
+  const select = document.getElementById('categoryFilter');
+  select.innerHTML = '<option value="">All</option>';
+
+  const col = "Category of Work(Features)";
+
+  [...new Set(data.map(r => r[col]))].forEach(val => {
+    if (val && val !== "Total Features") {
+      let opt = document.createElement('option');
+      opt.value = val;
+      opt.text = val;
+      select.appendChild(opt);
+    }
+  });
+}
+
+// ================= APPLY =================
+function applyFilters() {
+
+  const filtered = data.filter(row => {
+
+    let c = !selectedCategory || row["Category of Work(Features)"] === selectedCategory;
+    let r = !selectedRelease || (row[selectedRelease] && Number(row[selectedRelease]) > 0);
+
+    return c && r;
+  });
+
+  renderTable(filtered);
+}
+
+// ================= TABLE =================
+function renderTable(dataset) {
+
+  const table = document.getElementById('dataTable');
+
+  currentTableData = dataset; // ✅ store for chart
+
+  let html = '<thead><tr>';
+  columns.forEach(c => html += `<th>${c}</th>`);
+  html += '</tr></thead><tbody>';
+
+  dataset.forEach(row => {
+    html += '<tr>';
+    columns.forEach(c => html += `<td>${row[c] || ''}</td>`);
+    html += '</tr>';
+  });
+
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+// ✅ ================= CHART (FIXED) =================
+function generateChart() {
+
+  if (!selectedRelease) {
+    alert("Please select a Release before generating chart.");
+    return;
+  }
+
+  // ✅ USE SAME DATA AS TABLE
+  const dataset = currentTableData;
+
+  const labels = dataset.map(r => r["Category of Work(Features)"]);
+  const values = dataset.map(r => Number(r[selectedRelease] || 0));
+
+  if (chartInstance) chartInstance.destroy();
+
+  const ctx = document.getElementById('chart').getContext('2d');
+
+  chartInstance = new Chart(ctx, {
+    type: chartType,
+    data: {
+      labels: labels,
+      datasets: [{
+        label: selectedRelease,
+        data: values,
+        backgroundColor: [
+          '#1abc9c','#3498db','#f39c12','#e74c3c','#9b59b6','#2ecc71'
+        ]
+      }]
+    }
+  });
+}
+
+// ================= ANALYTICS =================
+function showAnalytics() {
+  document.getElementById('contentArea').innerHTML =
+    `<h2>Total Records: ${data.length}</h2>`;
+}
+
+// DEFAULT
+showReports();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Patient Portal</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #f4f6f9;
+    }
+    header {
+        background: #2c7be5;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 24px;
+    }
+    .container {
+        padding: 20px;
+    }
+    .card {
+        background: white;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    input, select, textarea {
+        width: 100%;
+        padding: 8px;
+        margin: 8px 0;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+    button {
+        background: #2c7be5;
+        color: white;
+        padding: 10px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #1a5fd0;
+    }
+    .list-item {
+        background: #f8f9fa;
+        padding: 10px;
+        margin: 5px 0;
+        border-radius: 5px;
+    }
+</style>
+</head>
+
+<body>
+
+<header>🏥 Patient Portal</header>
+
+<div class="container">
+
+    <!-- Clinical Details -->
+    <div class="card">
+        <h3>📝 Clinical Details</h3>
+        <input type="text" id="name" placeholder="Patient Name">
+        <input type="number" id="age" placeholder="Age">
+        <textarea id="conditions" placeholder="Medical Conditions"></textarea>
+        <button onclick="saveDetails()">Save Details</button>
+        <p id="savedMessage" style="color: green;"></p>
+    </div>
+
+    <!-- Find Nearby Doctors/Labs -->
+    <div class="card">
+        <h3>📍 Find Nearby Services</h3>
+        <select id="locationFilter">
+            <option value="">Select Location</option>
+            <option value="North">North</option>
+            <option value="South">South</option>
+        </select>
+        <button onclick="findServices()">Search</button>
+        <div id="results"></div>
+    </div>
+
+    <!-- Appointment Booking -->
+    <div class="card">
+        <h3>📅 Schedule Appointment</h3>
+        <input type="text" id="doctorName" placeholder="Doctor/Lab Name">
+        <input type="date" id="date">
+        <input type="time" id="time">
+        <button onclick="bookAppointment()">Book</button>
+    </div>
+
+    <!-- Appointments List -->
+    <div class="card">
+        <h3>📋 My Appointments</h3>
+        <div id="appointments"></div>
+    </div>
+
+</div>
+
+<script>
+    // Mock data
+    const services = [
+        { name: "City Hospital", type: "Doctor", location: "North" },
+        { name: "Health Lab", type: "Lab", location: "South" },
+        { name: "Care Clinic", type: "Doctor", location: "North" },
+        { name: "Diagnostic Center", type: "Lab", location: "South" }
+    ];
+
+    let appointments = [];
+
+    function saveDetails() {
+        const name = document.getElementById("name").value;
+        const age = document.getElementById("age").value;
+        const conditions = document.getElementById("conditions").value;
+
+        localStorage.setItem("patientDetails", JSON.stringify({ name, age, conditions }));
+
+        document.getElementById("savedMessage").innerText = "Details Saved!";
+    }
+
+    function findServices() {
+        const location = document.getElementById("locationFilter").value;
+        const resultsDiv = document.getElementById("results");
+        resultsDiv.innerHTML = "";
+
+        const filtered = services.filter(s => s.location === location);
+
+        if (filtered.length === 0) {
+            resultsDiv.innerHTML = "<p>No services found</p>";
+            return;
+        }
+
+        filtered.forEach(service => {
+            resultsDiv.innerHTML += `
+                <div class="list-item">
+                    ${service.name} (${service.type})
+                </div>
+            `;
+        });
+    }
+
+    function bookAppointment() {
+        const doctor = document.getElementById("doctorName").value;
+        const date = document.getElementById("date").value;
+        const time = document.getElementById("time").value;
+
+        if (!doctor || !date || !time) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        const appointment = { doctor, date, time };
+        appointments.push(appointment);
+
+        displayAppointments();
+    }
+
+    function displayAppointments() {
+        const container = document.getElementById("appointments");
+        container.innerHTML = "";
+
+        appointments.forEach(appt => {
+            container.innerHTML += `
+                <div class="list-item">
+                    ${appt.doctor} - ${appt.date} at ${appt.time}
+                </div>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CDEX Solution</title>
+
+<style>
+body { margin:0; font-family:Arial; }
+
+/* Header */
+header {
+    background:#004c97;
+    color:white;
+    padding:15px 30px;
+    display:flex;
+    justify-content:space-between;
+}
+nav a {
+    color:white;
+    margin-left:20px;
+    cursor:pointer;
+}
+
+/* Tabs */
+.tab {
+    display:none;
+    padding:40px;
+}
+.active {
+    display:block;
+}
+
+/* Hero */
+.hero {
+    background:linear-gradient(to right,#0078d4,#00a4ef);
+    color:white;
+    padding:60px;
+    text-align:center;
+}
+
+/* Grid & Cards */
+.grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+.card {
+    background:#f5f5f5;
+    padding:20px;
+    border-radius:10px;
+}
+
+.btn {
+    background:orange;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+/* Workflow */
+.flow {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:center;
+}
+.step {
+    background:#0078d4;
+    color:white;
+    padding:15px;
+    margin:10px;
+    border-radius:8px;
+    cursor:pointer;
+    position:relative;
+}
+.arrow { font-size:24px; }
+
+.info {
+    display:none;
+    position:absolute;
+    bottom:-70px;
+    background:#333;
+    color:white;
+    padding:8px;
+    border-radius:5px;
+    width:180px;
+}
+
+/* Footer */
+footer {
+    background:black;
+    color:white;
+    text-align:center;
+    padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h3>CDEX Solution</h3>
+    <nav>
+        <a onclick="openTab('home')">Home</a>
+        <a onclick="openTab('workflow')">Workflows</a>
+        <a onclick="openTab('fhir')">FHIR IG</a>
+        <a onclick="openTab('contact')">Contact</a>
+    </nav>
+</header>
+
+<!-- HOME -->
+<div id="home" class="tab active">
+<section class="hero">
+    <h1>CDEX (Clinical Data Exchange)</h1>
+    <p>Connecting Providers & Payers using FHIR</p>
+</section>
+
+<div style="padding:40px;">
+    <h2>Key Features</h2>
+    <div class="grid">
+        <div class="card">FHIR-based interoperability</div>
+        <div class="card">Real-time data exchange</div>
+        <div class="card">Secure & compliant</div>
+        <div class="card">Automation enabled</div>
+    </div>
+</div>
+</div>
+
+<!-- WORKFLOW TAB -->
+<div id="workflow" class="tab">
+<h2 style="text-align:center;">CDEX Workflow</h2>
+
+<div style="text-align:center;">
+    <button class="btn" onclick="showFlow('provider')">Provider</button>
+    <button class="btn" onclick="showFlow('payer')">Payer</button>
+</div>
+
+<!-- Provider -->
+<div id="providerFlow">
+<div class="flow">
+    <div class="step" onclick="toggleInfo(this)">1. Visit
+        <span class="info">Patient consultation triggers request</span>
+    </div>
+    <div class="arrow">→</div>
+
+    <div class="step" onclick="toggleInfo(this)">2. Request
+        <span class="info">FHIR request submission</span>
+    </div>
+    <div class="arrow">→</div>
+
+    <div class="step" onclick="toggleInfo(this)">3. Data
+        <span class="info">Clinical data shared</span>
+    </div>
+    <div class="arrow">→</div>
+
+    <div class="step" onclick="toggleInfo(this)">4. Decision
+        <span class="info">Approval/denial returned</span>
+    </div>
+</div>
+</div>
+
+<!-- Payer -->
+<div id="payerFlow" style="display:none;">
+<div class="flow">
+    <div class="step" onclick="toggleInfo(this)">1. Receive
+        <span class="info">Request received</span>
+    </div>
+    <div class="arrow">→</div>
+
+    <div class="step" onclick="toggleInfo(this)">2. Validate
+        <span class="info">FHIR validation</span>
+    </div>
+    <div class="arrow">→</div>
+
+    <div class="step" onclick="toggleInfo(this)">3. Review
+        <span class="info">Clinical review</span>
+    </div>
+    <div class="arrow">→</div>
+
+    <div class="step" onclick="toggleInfo(this)">4. Respond
+        <span class="info">Decision sent</span>
+    </div>
+</div>
+</div>
+
+</div>
+
+<!-- FHIR IG TAB -->
+<div id="fhir" class="tab">
+<h2 style="text-align:center;">FHIR Implementation Guide</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>Overview</h3>
+<p>CDEX leverages HL7 FHIR for exchanging clinical data between providers and payers.</p>
+</div>
+
+<div class="card">
+<h3>Profiles</h3>
+<p>Key Profiles:</p>
+<ul>
+<li>Patient</li>
+<li>Coverage</li>
+<li>Claim</li>
+<li>DocumentReference</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>APIs</h3>
+<p>Supported Operations:</p>
+<ul>
+<li>$submit-attachment</li>
+<li>$retrieve-data</li>
+<li>$inquire</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Examples</h3>
+<p>Sample JSON & workflows for real-world healthcare interoperability.</p>
+</div>
+
+</div>
+</div>
+
+<!-- CONTACT TAB -->
+<div id="contact" class="tab">
+<h2 style="text-align:center;">Contact Us</h2>
+
+<div style="max-width:400px;margin:auto;">
+    <input type="text" placeholder="Name" style="width:100%;padding:10px;margin:10px 0;"><br>
+    <input type="email" placeholder="Email" style="width:100%;padding:10px;margin:10px 0;"><br>
+    <textarea placeholder="Message" style="width:100%;padding:10px;margin:10px 0;"></textarea><br>
+    <button class="btn" style="width:100%;">Submit</button>
+</div>
+</div>
+
+<footer>
+    <p>© 2026 CDEX Solutions</p>
+</footer>
+
+<script>
+function openTab(tabId) {
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+}
+
+function showFlow(type) {
+    document.getElementById("providerFlow").style.display = "none";
+    document.getElementById("payerFlow").style.display = "none";
+
+    if(type === "provider"){
+        document.getElementById("providerFlow").style.display = "block";
+    } else {
+        document.getElementById("payerFlow").style.display = "block";
+    }
+}
+
+function toggleInfo(el) {
+    let info = el.querySelector(".info");
+    info.style.display = info.style.display === "block" ? "none" : "block";
+}
+</script>
+
+</body>
+</html>
